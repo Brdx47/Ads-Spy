@@ -1,5 +1,7 @@
 # AdsSpy — See What Ads Your Competitors Run on Meta
 
+[![Tests](https://github.com/Brdx47/Ads-Spy/actions/workflows/tests.yml/badge.svg)](https://github.com/Brdx47/Ads-Spy/actions) [![PyPI version](https://img.shields.io/pypi/v/adsspy)](https://pypi.org/project/adsspy/) [![Python versions](https://img.shields.io/pypi/pyversions/adsspy)](https://pypi.org/project/adsspy/)
+
 **Meta's Ad Library is public. AdsSpy turns it into competitor intelligence.**
 
 Every ad on Facebook and Instagram leaves a public trace in Meta's Ad Library. Advertisers who read those traces learn what competitors promote, which messages they repeat, and — most valuable of all — which ads have been running for months (long-running ads are usually profitable ads).
