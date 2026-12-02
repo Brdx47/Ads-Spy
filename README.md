@@ -82,7 +82,7 @@ New analyzers, exporters (CSV, Sheets), and niche sample datasets are the most v
 ## License
 
 MIT — free for personal and commercial use. See `LICENSE`.
-
+For release history and changes, see the [CHANGELOG](CHANGELOG.md).
 ---
 
 *AdsSpy uses Meta's official Ad Library API and public transparency data only. Follow Meta's Platform Terms and Ad Library API terms. Long-running ads suggest — but do not prove — profitability.*
