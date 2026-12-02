@@ -3,6 +3,9 @@
 import re
 from collections import Counter
 from datetime import date
+from typing import Any, Optional
+
+Ad = dict[str, Any]
 
 STOPWORDS = {
     "the", "and", "for", "with", "your", "you", "our", "this", "that",
@@ -12,7 +15,7 @@ STOPWORDS = {
 }
 
 
-def _parse_date(value):
+def _parse_date(value: Any) -> Optional[date]:
     """Parse 'YYYY-MM-DD' (or ISO datetime) into a date, or None."""
     if not value:
         return None
@@ -22,7 +25,7 @@ def _parse_date(value):
         return None
 
 
-def ad_duration_days(ad, today=None):
+def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
     """How many days an ad ran (start -> stop, or start -> today). None if unknown."""
     start = _parse_date(ad.get("ad_delivery_start_time"))
     if start is None:
@@ -31,18 +34,18 @@ def ad_duration_days(ad, today=None):
     return max(0, (end - start).days)
 
 
-def is_active(ad):
+def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
 
-def top_advertisers(ads, n=10):
+def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
     """Pages ranked by number of ads collected."""
     counts = Counter(ad.get("page_name", "Unknown") for ad in ads)
     return [{"page_name": name, "ads": count}
             for name, count in counts.most_common(n)]
 
 
-def longest_running(ads, today=None, n=10):
+def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) -> list[dict[str, Any]]:
     """Ads ranked by days running — long-running usually means profitable."""
     ranked = []
     for ad in ads:
@@ -59,7 +62,7 @@ def longest_running(ads, today=None, n=10):
     return ranked[:n]
 
 
-def keyword_trends(ads, n=15):
+def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
     """Most common meaningful words across all ad copy."""
     counter = Counter()
     for ad in ads:
@@ -72,7 +75,7 @@ def keyword_trends(ads, n=15):
             for word, count in counter.most_common(n)]
 
 
-def summarize(ads, today=None):
+def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
     """One-call report: totals, top advertisers, longest-running, keywords."""
     active = [ad for ad in ads if is_active(ad)]
     return {
