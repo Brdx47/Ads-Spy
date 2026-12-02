@@ -56,6 +56,29 @@ export META_ACCESS_TOKEN="your-long-lived-token"
 python -c "from adsspy import AdLibraryClient; print(len(AdLibraryClient().search_ads('shoes', ['FR'])))" 
 ```
 
+## Sample output
+
+```
+=== NICHE REPORT: headphones (sample data) ===
+Ads collected: 10 (8 active, 2 ended) from 3 advertisers
+
+Top advertisers:
+  SoundWave Audio: 4 ads
+  PulseGear: 3 ads
+  AriaSound: 3 ads
+
+Longest-running ads (long-running usually = profitable):
+  AriaSound — 194 days (active)
+  SoundWave Audio — 182 days (active)
+  SoundWave Audio — 107 days (active)
+
+Trending keywords in ad copy:
+  headphones (7), sound (5), wireless (4), hours (3), bass (3), premium (3), shipping (3), earbuds (3)
+
+Insight: the oldest active ads reveal winning angles —
+study their copy and creative before writing yours.
+```
+
 ## Business model (open-core)
 
 The engine is MIT-licensed and free. Revenue comes from hosted intelligence:
