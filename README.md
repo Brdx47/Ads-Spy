@@ -110,3 +110,14 @@ For release history and changes, see the [CHANGELOG](CHANGELOG.md).
 ---
 
 *AdsSpy uses Meta's official Ad Library API and public transparency data only. Follow Meta's Platform Terms and Ad Library API terms. Long-running ads suggest — but do not prove — profitability.*
+
+
+## Contributors
+
+Thank you very much to everyone who has contributed to AdsSpy! Each contribution always helps our project grow larger and better. To be featured here, read [CONTRIBUTING.md](CONTRIBUTING.md), check out the Issues tab, and make a contribution!
+
+* [@jamesyshd19-cmyk](https://github.com/jamesyshd19-cmyk)
+* [@omkar31official-stack](https://github.com/omkar31official-stack)
+* [@naveen4-code](https://github.com/naveen4-code)
+* [@kumarideepika07345-collab](https://github.com/kumarideepika07345-collab)
+* [@agenticsymphony-tech](https://github.com/agenticsymphony-tech)
