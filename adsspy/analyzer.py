@@ -39,14 +39,30 @@ def is_active(ad: Ad) -> bool:
 
 
 def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
-    """Pages ranked by number of ads collected."""
+    """Pages ranked by number of ads collected.
+
+    Example:
+        >>> from adsspy import load_ads
+        >>> ads = load_ads("samples/ads.json")
+        >>> top_advertisers(ads, n=2)
+        [{'page_name': 'SoundWave Audio', 'ads': 4}, {'page_name': 'PulseGear', 'ads': 3}]
+    """
     counts = Counter(ad.get("page_name", "Unknown") for ad in ads)
     return [{"page_name": name, "ads": count}
             for name, count in counts.most_common(n)]
 
 
 def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) -> list[dict[str, Any]]:
-    """Ads ranked by days running — long-running usually means profitable."""
+    """Ads ranked by days running — long-running usually means profitable.
+
+    Example:
+        >>> from datetime import date
+        >>> from adsspy import load_ads
+        >>> ads = load_ads("samples/ads.json")
+        >>> top = longest_running(ads, today=date(2026, 11, 30), n=1)[0]
+        >>> top["id"], top["page_name"], top["days_running"], top["active"]
+        ('ad-007', 'AriaSound', 194, True)
+    """
     ranked = []
     for ad in ads:
         days = ad_duration_days(ad, today=today)
@@ -63,7 +79,14 @@ def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) ->
 
 
 def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
-    """Most common meaningful words across all ad copy."""
+    """Most common meaningful words across all ad copy.
+
+    Example:
+        >>> from adsspy import load_ads
+        >>> ads = load_ads("samples/ads.json")
+        >>> keyword_trends(ads, n=3)
+        [{'keyword': 'headphones', 'count': 7}, {'keyword': 'sound', 'count': 5}, {'keyword': 'wireless', 'count': 4}]
+    """
     counter = Counter()
     for ad in ads:
         bodies = ad.get("ad_creative_bodies") or []
