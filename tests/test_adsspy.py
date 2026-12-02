@@ -77,6 +77,17 @@ def test_save_load_roundtrip():
         os.remove(path)
 
 
+def test_load_ads_missing_file_raises_file_not_found():
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "missing.json")
+        try:
+            load_ads(path)
+        except FileNotFoundError:
+            pass
+        else:
+            raise AssertionError("expected FileNotFoundError")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
