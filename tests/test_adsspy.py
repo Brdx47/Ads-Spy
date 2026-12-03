@@ -88,14 +88,6 @@ def test_load_ads_missing_file_raises_file_not_found():
             raise AssertionError("expected FileNotFoundError")
 
 
-if __name__ == "__main__":
-    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
-    for t in tests:
-        t()
-        print(f"PASS {t.__name__}")
-    print(f"\n{len(tests)} tests passed.")
-
-
 def test_top_advertisers_empty():
     assert top_advertisers([]) == []
 
@@ -117,3 +109,11 @@ def test_summarize_empty():
     assert result["top_advertisers"] == []
     assert result["longest_running"] == []
     assert result["keyword_trends"] == []
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+        print(f"PASS {t.__name__}")
+    print(f"\n{len(tests)} tests passed.")
