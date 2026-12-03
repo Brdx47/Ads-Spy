@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from adsspy import (build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
                     save_ads, summarize, top_advertisers)
 
+from adsspy.analyzer import ad_duration_days  # noqa: E402
+
 TODAY = date(2026, 11, 30)
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
 
@@ -140,7 +142,23 @@ def test_keyword_trends_single_ad():
     ]
     assert keyword_trends(ads, n=1) == [{"keyword": "comfy", "count": 2}]
 
+def test_ad_duration_days_missing_start_date():
+    assert ad_duration_days({}, today=TODAY) is None
+    assert ad_duration_days({"ad_delivery_start_time": None}, today=TODAY) is None
 
+
+def test_ad_duration_days_ended_before_start():
+    ad = {
+        "ad_delivery_start_time": "2026-11-20",
+        "ad_delivery_stop_time": "2026-11-10",
+    }
+    assert ad_duration_days(ad, today=TODAY) == 0
+
+
+def test_ad_duration_days_still_running_uses_today():
+    ad = {"ad_delivery_start_time": "2026-11-20"}
+    assert ad_duration_days(ad, today=TODAY) == 10
+    
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
