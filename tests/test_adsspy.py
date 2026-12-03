@@ -1,5 +1,6 @@
 """AdsSpy tests. Run: python tests/test_adsspy.py (offline, no token needed)"""
 
+import csv
 import os
 import sys
 import tempfile
@@ -7,7 +8,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from adsspy import (build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
-                    save_ads, summarize, top_advertisers)
+                    save_ads, save_ads_csv, summarize, top_advertisers)
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
 
@@ -118,6 +119,7 @@ def test_load_ads_missing_file_raises_file_not_found():
 
 
 
+
 def test_keyword_trends_empty_list():
     assert keyword_trends([]) == []
 
@@ -159,6 +161,39 @@ def test_ad_duration_days_still_running_uses_today():
     ad = {"ad_delivery_start_time": "2026-11-20"}
     assert ad_duration_days(ad, today=TODAY) == 10
     
+def test_save_ads_csv_round_trip():
+    ads = [{
+        "page_name": "Demo Co",
+        "ad_creation_time": "2026-01-02",
+        "ad_delivery_stop_time": "2026-02-03",
+        "ad_creative_bodies": ["first body", "second body"],
+    }]
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "ads.csv")
+        assert save_ads_csv(ads, path) == 1
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+    assert rows[0] == ["page_name", "ad_creation_time", "ad_delivery_stop_time", "ad_creative_bodies"]
+    assert rows[1] == ["Demo Co", "2026-01-02", "2026-02-03", "first body | second body"]
+
+
+def test_save_ads_csv_writes_header_for_empty_list_and_blank_for_missing_values():
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "ads.csv")
+        assert save_ads_csv([], path) == 0
+        with open(path, encoding="utf-8", newline="") as f:
+            assert list(csv.reader(f)) == [
+                ["page_name", "ad_creation_time", "ad_delivery_stop_time", "ad_creative_bodies"]
+            ]
+        # an ad from the sample dataset has no creation time and no stop time
+        save_ads_csv(sample_ads()[:1], path)
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+    assert rows[1][0] == "SoundWave Audio"
+    assert rows[1][1] == "" and rows[1][2] == ""
+    assert rows[1][3].startswith("Silence the world")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
