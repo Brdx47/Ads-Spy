@@ -11,9 +11,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Sequence
-from typing import Any, Optional
+from typing import Any, Dict, Optional
 
-Ad = dict[str, Any]
+Ad = Dict[str, Any]
 
 GRAPH_BASE = "https://graph.facebook.com"
 DEFAULT_VERSION = "v21.0"
