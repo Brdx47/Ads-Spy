@@ -88,6 +88,32 @@ def test_load_ads_missing_file_raises_file_not_found():
             raise AssertionError("expected FileNotFoundError")
 
 
+
+def test_keyword_trends_empty_list():
+    assert keyword_trends([]) == []
+
+
+def test_keyword_trends_no_matching_keywords():
+    ads = [
+        {"id": "1", "ad_creative_bodies": ["the and of to in"]},  # only stopwords
+        {"id": "2", "ad_creative_bodies": ["a 12 !!"]},  # words under 3 letters, digits
+        {"id": "3", "ad_creative_bodies": []},
+        {"id": "4", "ad_creative_bodies": None},
+        {"id": "5"},
+    ]
+    assert keyword_trends(ads) == []
+
+
+def test_keyword_trends_single_ad():
+    ads = [{"id": "1", "ad_creative_bodies": ["Comfy shoes, comfy socks"]}]
+    assert keyword_trends(ads) == [
+        {"keyword": "comfy", "count": 2},
+        {"keyword": "shoes", "count": 1},
+        {"keyword": "socks", "count": 1},
+    ]
+    assert keyword_trends(ads, n=1) == [{"keyword": "comfy", "count": 2}]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
