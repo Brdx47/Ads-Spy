@@ -59,6 +59,33 @@ def test_keyword_trends_finds_themes_without_stopwords():
     assert "the" not in words and "with" not in words
 
 
+def test_keyword_trends_returns_nothing_for_no_ads():
+    assert keyword_trends([]) == []
+
+
+def test_keyword_trends_skips_ads_without_copy():
+    ads = [
+        {"id": "a", "ad_creative_bodies": []},
+        {"id": "b"},
+        {"id": "c", "ad_creative_bodies": None},
+    ]
+    assert keyword_trends(ads) == []
+
+
+def test_keyword_trends_respects_the_limit():
+    ads = sample_ads()
+    assert len(keyword_trends(ads, n=2)) == 2
+    assert keyword_trends(ads, n=0) == []
+
+
+def test_keyword_trends_ignores_short_words_and_stopwords():
+    ads = [{"id": "a", "ad_creative_bodies": ["The best of the wireless headphones"]}]
+    words = [row["keyword"] for row in keyword_trends(ads)]
+    assert "wireless" in words and "headphones" in words
+    assert "the" not in words and "of" not in words
+    assert all(len(word) >= 3 for word in words)
+
+
 def test_summarize_totals():
     report = summarize(sample_ads(), today=TODAY)
     assert report["total_ads"] == 10
