@@ -3,9 +3,9 @@
 from .analyzer import (ad_duration_days, is_active, keyword_trends,
                        longest_running, summarize, top_advertisers)
 from .client import AdLibraryClient, AdsSpyError, build_url
-from .store import load_ads, save_ads
+from .store import load_ads, save_ads, save_ads_csv
 
 __version__ = "0.1.0"
 __all__ = ["AdLibraryClient", "AdsSpyError", "build_url", "summarize",
            "top_advertisers", "longest_running", "keyword_trends",
-           "ad_duration_days", "is_active", "save_ads", "load_ads"]
+           "ad_duration_days", "is_active", "save_ads", "save_ads_csv", "load_ads"]

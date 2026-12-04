@@ -1,5 +1,7 @@
 # AdsSpy — See What Ads Your Competitors Run on Meta
 
+[![Tests](https://github.com/Brdx47/Ads-Spy/actions/workflows/tests.yml/badge.svg)](https://github.com/Brdx47/Ads-Spy/actions) [![PyPI version](https://img.shields.io/pypi/v/adsspy)](https://pypi.org/project/adsspy/) [![Python versions](https://img.shields.io/pypi/pyversions/adsspy)](https://pypi.org/project/adsspy/)
+
 **Meta's Ad Library is public. AdsSpy turns it into competitor intelligence.**
 
 Every ad on Facebook and Instagram leaves a public trace in Meta's Ad Library. Advertisers who read those traces learn what competitors promote, which messages they repeat, and — most valuable of all — which ads have been running for months (long-running ads are usually profitable ads).
@@ -55,8 +57,30 @@ To collect real ads, follow `docs/SETUP.md` (identity confirmation → developer
 export META_ACCESS_TOKEN="your-long-lived-token"
 python -c "from adsspy import AdLibraryClient; print(len(AdLibraryClient().search_ads('shoes', ['FR'])))" 
 ```
+## Sample output
 
+```text
+=== NICHE REPORT: headphones (sample data) ===
+Ads collected: 10 (8 active, 2 ended) from 3 advertisers
+
+Top advertisers:
+  SoundWave Audio: 4 ads
+  PulseGear: 3 ads
+  AriaSound: 3 ads
+
+Longest-running ads (long-running usually = profitable):
+  AriaSound — 194 days (active)
+  SoundWave Audio — 182 days (active)
+  SoundWave Audio — 107 days (active)
+
+Trending keywords in ad copy:
+  headphones (7), sound (5), wireless (4), hours (3), bass (3), premium (3), shipping (3), earbuds (3)
+
+Insight: the oldest active ads reveal winning angles —
+study their copy and creative before writing yours.
+```
 ## Business model (open-core)
+
 
 The engine is MIT-licensed and free. Revenue comes from hosted intelligence:
 
@@ -82,7 +106,18 @@ New analyzers, exporters (CSV, Sheets), and niche sample datasets are the most v
 ## License
 
 MIT — free for personal and commercial use. See `LICENSE`.
-
+For release history and changes, see the [CHANGELOG](CHANGELOG.md).
 ---
 
 *AdsSpy uses Meta's official Ad Library API and public transparency data only. Follow Meta's Platform Terms and Ad Library API terms. Long-running ads suggest — but do not prove — profitability.*
+
+
+## Contributors
+
+Thank you very much to everyone who has contributed to AdsSpy! Each contribution always helps our project grow larger and better. To be featured here, read [CONTRIBUTING.md](CONTRIBUTING.md), check out the Issues tab, and make a contribution!
+
+* [@jamesyshd19-cmyk](https://github.com/jamesyshd19-cmyk)
+* [@omkar31official-stack](https://github.com/omkar31official-stack)
+* [@naveen4-code](https://github.com/naveen4-code)
+* [@kumarideepika07345-collab](https://github.com/kumarideepika07345-collab)
+* [@agenticsymphony-tech](https://github.com/agenticsymphony-tech)

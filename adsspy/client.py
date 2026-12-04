@@ -10,6 +10,10 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Sequence
+from typing import Any, Dict, Optional
+
+Ad = Dict[str, Any]
 
 GRAPH_BASE = "https://graph.facebook.com"
 DEFAULT_VERSION = "v21.0"
@@ -27,8 +31,9 @@ class AdsSpyError(Exception):
     """Raised when the Ad Library API returns an error or bad data."""
 
 
-def build_url(search_terms, countries, version=DEFAULT_VERSION, limit=100,
-              ad_type="ALL", active_status="ALL"):
+def build_url(search_terms: str, countries: Sequence[str],
+              version: str = DEFAULT_VERSION, limit: int = 100,
+              ad_type: str = "ALL", active_status: str = "ALL") -> str:
     """Build the ads_archive request URL (token is sent via header, not URL)."""
     if not search_terms:
         raise ValueError("search_terms is required")
@@ -49,12 +54,13 @@ def build_url(search_terms, countries, version=DEFAULT_VERSION, limit=100,
 class AdLibraryClient:
     """Minimal, polite client for the Meta Ad Library API."""
 
-    def __init__(self, access_token=None, version=DEFAULT_VERSION, timeout=30):
+    def __init__(self, access_token: Optional[str] = None,
+                 version: str = DEFAULT_VERSION, timeout: float = 30) -> None:
         self.access_token = access_token or os.environ.get("META_ACCESS_TOKEN", "")
         self.version = version
         self.timeout = timeout
 
-    def _get(self, url):
+    def _get(self, url: str) -> dict[str, Any]:
         if not self.access_token:
             raise AdsSpyError(
                 "No access token. Set META_ACCESS_TOKEN (see docs/SETUP.md).")
@@ -69,7 +75,8 @@ class AdLibraryClient:
         except urllib.error.URLError as exc:
             raise AdsSpyError(f"Network error: {exc.reason}") from exc
 
-    def search_ads(self, search_terms, countries, max_pages=3, limit=100):
+    def search_ads(self, search_terms: str, countries: Sequence[str],
+                   max_pages: int = 3, limit: int = 100) -> list[Ad]:
         """Search the Ad Library. Returns a list of ad dicts.
 
         Follows pagination up to max_pages. Respect Meta's rate limits —

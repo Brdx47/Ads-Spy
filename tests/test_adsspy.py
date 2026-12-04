@@ -1,5 +1,6 @@
 """AdsSpy tests. Run: python tests/test_adsspy.py (offline, no token needed)"""
 
+import csv
 import os
 import sys
 import tempfile
@@ -7,7 +8,9 @@ from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from adsspy import (build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
-                    save_ads, summarize, top_advertisers)
+                    save_ads, save_ads_csv, summarize, top_advertisers)
+
+from adsspy.analyzer import ad_duration_days  # noqa: E402
 
 TODAY = date(2026, 11, 30)
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
@@ -57,6 +60,33 @@ def test_keyword_trends_finds_themes_without_stopwords():
     words = [t["keyword"] for t in trends]
     assert "headphones" in words and "sound" in words, words
     assert "the" not in words and "with" not in words
+
+
+def test_keyword_trends_returns_nothing_for_no_ads():
+    assert keyword_trends([]) == []
+
+
+def test_keyword_trends_skips_ads_without_copy():
+    ads = [
+        {"id": "a", "ad_creative_bodies": []},
+        {"id": "b"},
+        {"id": "c", "ad_creative_bodies": None},
+    ]
+    assert keyword_trends(ads) == []
+
+
+def test_keyword_trends_respects_the_limit():
+    ads = sample_ads()
+    assert len(keyword_trends(ads, n=2)) == 2
+    assert keyword_trends(ads, n=0) == []
+
+
+def test_keyword_trends_ignores_short_words_and_stopwords():
+    ads = [{"id": "a", "ad_creative_bodies": ["The best of the wireless headphones"]}]
+    words = [row["keyword"] for row in keyword_trends(ads)]
+    assert "wireless" in words and "headphones" in words
+    assert "the" not in words and "of" not in words
+    assert all(len(word) >= 3 for word in words)
 
 
 def test_summarize_totals():
@@ -109,6 +139,80 @@ def test_summarize_empty():
     assert result["top_advertisers"] == []
     assert result["longest_running"] == []
     assert result["keyword_trends"] == []
+
+
+def test_keyword_trends_empty_list():
+    assert keyword_trends([]) == []
+
+
+def test_keyword_trends_no_matching_keywords():
+    ads = [
+        {"id": "1", "ad_creative_bodies": ["the and of to in"]},  # only stopwords
+        {"id": "2", "ad_creative_bodies": ["a 12 !!"]},  # words under 3 letters, digits
+        {"id": "3", "ad_creative_bodies": []},
+        {"id": "4", "ad_creative_bodies": None},
+        {"id": "5"},
+    ]
+    assert keyword_trends(ads) == []
+
+
+def test_keyword_trends_single_ad():
+    ads = [{"id": "1", "ad_creative_bodies": ["Comfy shoes, comfy socks"]}]
+    assert keyword_trends(ads) == [
+        {"keyword": "comfy", "count": 2},
+        {"keyword": "shoes", "count": 1},
+        {"keyword": "socks", "count": 1},
+    ]
+    assert keyword_trends(ads, n=1) == [{"keyword": "comfy", "count": 2}]
+
+def test_ad_duration_days_missing_start_date():
+    assert ad_duration_days({}, today=TODAY) is None
+    assert ad_duration_days({"ad_delivery_start_time": None}, today=TODAY) is None
+
+
+def test_ad_duration_days_ended_before_start():
+    ad = {
+        "ad_delivery_start_time": "2026-11-20",
+        "ad_delivery_stop_time": "2026-11-10",
+    }
+    assert ad_duration_days(ad, today=TODAY) == 0
+
+
+def test_ad_duration_days_still_running_uses_today():
+    ad = {"ad_delivery_start_time": "2026-11-20"}
+    assert ad_duration_days(ad, today=TODAY) == 10
+    
+def test_save_ads_csv_round_trip():
+    ads = [{
+        "page_name": "Demo Co",
+        "ad_creation_time": "2026-01-02",
+        "ad_delivery_stop_time": "2026-02-03",
+        "ad_creative_bodies": ["first body", "second body"],
+    }]
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "ads.csv")
+        assert save_ads_csv(ads, path) == 1
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+    assert rows[0] == ["page_name", "ad_creation_time", "ad_delivery_stop_time", "ad_creative_bodies"]
+    assert rows[1] == ["Demo Co", "2026-01-02", "2026-02-03", "first body | second body"]
+
+
+def test_save_ads_csv_writes_header_for_empty_list_and_blank_for_missing_values():
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "ads.csv")
+        assert save_ads_csv([], path) == 0
+        with open(path, encoding="utf-8", newline="") as f:
+            assert list(csv.reader(f)) == [
+                ["page_name", "ad_creation_time", "ad_delivery_stop_time", "ad_creative_bodies"]
+            ]
+        # an ad from the sample dataset has no creation time and no stop time
+        save_ads_csv(sample_ads()[:1], path)
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+    assert rows[1][0] == "SoundWave Audio"
+    assert rows[1][1] == "" and rows[1][2] == ""
+    assert rows[1][3].startswith("Silence the world")
 
 
 if __name__ == "__main__":
