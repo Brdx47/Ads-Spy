@@ -7,7 +7,7 @@ import tempfile
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
+from adsspy import (AdLibraryClient, build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
                     save_ads, save_ads_csv, summarize, top_advertisers)
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
@@ -213,6 +213,51 @@ def test_save_ads_csv_writes_header_for_empty_list_and_blank_for_missing_values(
     assert rows[1][0] == "SoundWave Audio"
     assert rows[1][1] == "" and rows[1][2] == ""
     assert rows[1][3].startswith("Silence the world")
+
+
+def test_client_follows_pagination_next_link():
+    class FakeClient(AdLibraryClient):
+        def __init__(self):
+            super().__init__(access_token="test")
+            self.urls = []
+            self.pages = [
+                {"data": [{"id": "first"}], "paging": {"next": "https://example.test/page-2"}},
+                {"data": [{"id": "second"}]},
+            ]
+
+        def _get(self, url):
+            self.urls.append(url)
+            return self.pages.pop(0)
+
+    client = FakeClient()
+    assert [ad["id"] for ad in client.search_ads("shoes", ["FR"])] == ["first", "second"]
+    assert client.urls[1] == "https://example.test/page-2"
+
+
+def test_client_stops_without_next_link():
+    class FakeClient(AdLibraryClient):
+        def __init__(self):
+            super().__init__(access_token="test")
+            self.calls = 0
+
+        def _get(self, url):
+            self.calls += 1
+            return {"data": [{"id": "only"}]}
+
+    client = FakeClient()
+    assert client.search_ads("shoes", ["FR"]) == [{"id": "only"}]
+    assert client.calls == 1
+
+
+def test_client_handles_empty_data_page():
+    class FakeClient(AdLibraryClient):
+        def __init__(self):
+            super().__init__(access_token="test")
+
+        def _get(self, url):
+            return {"data": []}
+
+    assert FakeClient().search_ads("shoes", ["FR"]) == []
 
 
 if __name__ == "__main__":
