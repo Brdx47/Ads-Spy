@@ -7,7 +7,7 @@ import tempfile
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
+from adsspy import (ads_by_age, build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
                     save_ads, save_ads_csv, summarize, top_advertisers)
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
@@ -181,6 +181,22 @@ def test_ad_duration_days_ended_before_start():
 def test_ad_duration_days_still_running_uses_today():
     ad = {"ad_delivery_start_time": "2026-11-20"}
     assert ad_duration_days(ad, today=TODAY) == 10
+
+
+def test_ads_by_age_groups_missing_and_old_ads():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-25"},
+        {"ad_delivery_start_time": "2026-10-01"},
+        {"ad_delivery_start_time": "2026-01-01"},
+        {},
+    ]
+    assert ads_by_age(ads, today=TODAY) == {
+        "0-7 days": 1,
+        "8-30 days": 0,
+        "31-90 days": 1,
+        "90+ days": 1,
+        "unknown": 1,
+    }
     
 def test_save_ads_csv_round_trip():
     ads = [{
