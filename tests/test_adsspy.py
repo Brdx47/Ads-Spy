@@ -14,6 +14,7 @@ from adsspy.analyzer import ad_duration_days  # noqa: E402
 
 TODAY = date(2026, 11, 30)
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
+TECH_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "tech.json")
 
 
 def sample_ads():
@@ -116,6 +117,12 @@ def test_load_ads_missing_file_raises_file_not_found():
             pass
         else:
             raise AssertionError("expected FileNotFoundError")
+
+
+def test_tech_sample_loads_with_required_fields():
+    ads = load_ads(TECH_SAMPLE)
+    assert len(ads) == 8
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
 
 
 def test_top_advertisers_empty():
