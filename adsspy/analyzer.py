@@ -34,6 +34,34 @@ def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
     return max(0, (end - start).days)
 
 
+def ads_by_age(ads: list[Ad], today: Optional[date] = None) -> dict[str, int]:
+    """Group ads by age from their delivery start date.
+
+    Example:
+        >>> ads_by_age([{"ad_delivery_start_time": "2026-11-28"}], today=date(2026, 11, 30))
+        {'0-7 days': 1, '8-30 days': 0, '31-90 days': 0, '90+ days': 0, 'unknown': 0}
+    """
+    buckets = {"0-7 days": 0, "8-30 days": 0, "31-90 days": 0,
+               "90+ days": 0, "unknown": 0}
+    reference = today or date.today()
+    for ad in ads:
+        started = _parse_date(ad.get("ad_start_time") or ad.get("ad_delivery_start_time"))
+        if started is None:
+            buckets["unknown"] += 1
+            continue
+        age = max(0, (reference - started).days)
+        if age <= 7:
+            bucket = "0-7 days"
+        elif age <= 30:
+            bucket = "8-30 days"
+        elif age <= 90:
+            bucket = "31-90 days"
+        else:
+            bucket = "90+ days"
+        buckets[bucket] += 1
+    return buckets
+
+
 def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
