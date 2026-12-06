@@ -108,6 +108,17 @@ def test_save_load_roundtrip():
         os.remove(path)
 
 
+def test_save_ads_and_load_ads_roundtrip_tempdir():
+    ads = [
+        {"id": "ad-1", "page_name": "Demo Co", "ad_creative_bodies": ["Fresh coffee — roasted daily"]},
+        {"id": "ad-2", "page_name": "Bean Lab", "ad_creative_bodies": ["Free shipping"]},
+    ]
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "ads.json")
+        assert save_ads(ads, path) == 2
+        assert load_ads(path) == ads
+
+
 def test_load_ads_missing_file_raises_file_not_found():
     with tempfile.TemporaryDirectory() as directory:
         path = os.path.join(directory, "missing.json")
