@@ -7,8 +7,8 @@ import tempfile
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (AdLibraryClient, ads_by_age, build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
-                    save_ads, save_ads_csv, summarize, top_advertisers)
+from adsspy import (AdLibraryClient, ads_by_age, ads_by_platform, build_url, keyword_trends,  # noqa: E402
+                    load_ads, longest_running, save_ads, save_ads_csv, summarize, top_advertisers)
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
 
@@ -204,6 +204,29 @@ def test_ads_by_age_groups_missing_and_old_ads():
         "90+ days": 1,
         "unknown": 1,
     }
+
+
+def test_ads_by_platform_sample_data():
+    assert ads_by_platform(sample_ads()) == [
+        {"platform": "facebook", "ads": 7},
+        {"platform": "instagram", "ads": 6},
+    ]
+
+
+def test_ads_by_platform_empty():
+    assert ads_by_platform([]) == []
+
+
+def test_ads_by_platform_missing_field():
+    ads = [
+        {"id": "1", "publisher_platforms": ["facebook", "instagram"]},
+        {"id": "2"},
+        {"id": "3", "publisher_platforms": None},
+    ]
+    assert ads_by_platform(ads) == [
+        {"platform": "facebook", "ads": 1},
+        {"platform": "instagram", "ads": 1},
+    ]
     
 def test_save_ads_csv_round_trip():
     ads = [{

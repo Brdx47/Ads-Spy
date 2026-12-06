@@ -62,6 +62,17 @@ def ads_by_age(ads: list[Ad], today: Optional[date] = None) -> dict[str, int]:
     return buckets
 
 
+def ads_by_platform(ads: list[Ad]) -> list[dict[str, Any]]:
+    """Ads counted per publisher platform, most common first."""
+    counts = Counter()
+    for ad in ads:
+        platforms = ad.get("publisher_platforms") or []
+        for platform in dict.fromkeys(platforms):
+            counts[platform] += 1
+    return [{"platform": platform, "ads": count}
+            for platform, count in counts.most_common()]
+
+
 def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
