@@ -4,6 +4,7 @@
 Run: python demo.py
 """
 
+import argparse
 import os
 import sys
 from datetime import date
@@ -12,7 +13,16 @@ sys.path.insert(0, os.path.dirname(__file__))
 from adsspy import load_ads, summarize  # noqa: E402
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Analyze the bundled sample competitor ads without network access.",
+        epilog=("Examples:\n"
+                "  python demo.py\n"
+                "  python demo.py --help\n"
+                "  python -m adsspy"),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.parse_args(argv)
     path = os.path.join(os.path.dirname(__file__), "samples", "ads.json")
     ads = load_ads(path)
     report = summarize(ads, today=date(2026, 11, 30))

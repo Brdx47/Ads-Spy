@@ -7,13 +7,14 @@ import tempfile
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (AdLibraryClient, build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
+from adsspy import (AdLibraryClient, ads_by_age, build_url, keyword_trends, load_ads, longest_running,  # noqa: E402
                     save_ads, save_ads_csv, summarize, top_advertisers)
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
 
 TODAY = date(2026, 11, 30)
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
+TECH_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "tech.json")
 
 
 def sample_ads():
@@ -118,6 +119,12 @@ def test_load_ads_missing_file_raises_file_not_found():
             raise AssertionError("expected FileNotFoundError")
 
 
+def test_tech_sample_loads_with_required_fields():
+    ads = load_ads(TECH_SAMPLE)
+    assert len(ads) == 8
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+
+
 def test_top_advertisers_empty():
     assert top_advertisers([]) == []
 
@@ -181,6 +188,22 @@ def test_ad_duration_days_ended_before_start():
 def test_ad_duration_days_still_running_uses_today():
     ad = {"ad_delivery_start_time": "2026-11-20"}
     assert ad_duration_days(ad, today=TODAY) == 10
+
+
+def test_ads_by_age_groups_missing_and_old_ads():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-25"},
+        {"ad_delivery_start_time": "2026-10-01"},
+        {"ad_delivery_start_time": "2026-01-01"},
+        {},
+    ]
+    assert ads_by_age(ads, today=TODAY) == {
+        "0-7 days": 1,
+        "8-30 days": 0,
+        "31-90 days": 1,
+        "90+ days": 1,
+        "unknown": 1,
+    }
     
 def test_save_ads_csv_round_trip():
     ads = [{
