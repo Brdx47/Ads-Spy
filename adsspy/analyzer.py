@@ -127,7 +127,16 @@ def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
 
 
 def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
-    """One-call report: totals, top advertisers, longest-running, keywords."""
+    """One-call report: totals, top advertisers, longest-running, keywords.
+
+    Example:
+        >>> from datetime import date
+        >>> from adsspy import load_ads
+        >>> ads = load_ads("samples/ads.json")
+        >>> report = summarize(ads, today=date(2026, 11, 30))
+        >>> report["total_ads"], report["active_ads"], report["ended_ads"], report["advertisers"]
+        (10, 8, 2, 3)
+    """
     active = [ad for ad in ads if is_active(ad)]
     return {
         "total_ads": len(ads),
