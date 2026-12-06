@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """AdsSpy demo: analyze sample competitor ads (no token or network needed).
 
-Run: python demo.py
+Run: python demo.py                        # bundled samples/ads.json
+     python demo.py samples/tech.json      # any other sample file
 """
 
 import argparse
@@ -15,15 +16,30 @@ from adsspy import load_ads, summarize  # noqa: E402
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Analyze the bundled sample competitor ads without network access.",
+        description="Analyze sample competitor ads without network access.",
         epilog=("Examples:\n"
                 "  python demo.py\n"
+                "  python demo.py samples/tech.json\n"
                 "  python demo.py --help\n"
                 "  python -m adsspy"),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.parse_args(argv)
-    path = os.path.join(os.path.dirname(__file__), "samples", "ads.json")
+    parser.add_argument(
+        "sample",
+        nargs="?",
+        default=None,
+        help="optional path to a sample JSON file (default: samples/ads.json)",
+    )
+    args = parser.parse_args(argv)
+    if args.sample:
+        path = args.sample
+        if not os.path.isfile(path):
+            print(f"Error: sample file not found: {path}", file=sys.stderr)
+            print("Try one of the bundled files in samples/, "
+                  "e.g. python demo.py samples/ads.json", file=sys.stderr)
+            sys.exit(1)
+    else:
+        path = os.path.join(os.path.dirname(__file__), "samples", "ads.json")
     ads = load_ads(path)
     report = summarize(ads, today=date(2026, 11, 30))
 
