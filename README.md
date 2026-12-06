@@ -99,6 +99,20 @@ See `docs/BUSINESS.md` for customers, pricing, go-to-market, and honest risks. N
 - [ ] Multi-country niche comparison
 - [ ] Hosted dashboard with history and alerts (open-core)
 
+## FAQ
+
+**Do I need a token to try AdsSpy?**
+
+No. `python demo.py` runs completely offline on a bundled sample dataset, so you can see a full niche report in seconds. You only need a `META_ACCESS_TOKEN` once you want to collect real ads — see `docs/SETUP.md`.
+
+**Why does Meta ask for identity confirmation?**
+
+Access to the Ad Library API is free, but Meta requires your Facebook account to be identity-confirmed before the API returns any data (typically 1–3 business days). It's Meta's own anti-abuse step, not a payment — `docs/SETUP.md` walks you through it.
+
+**Why can't I see commercial ads from my country?**
+
+Meta's API only returns ads of any type delivered in the EU/UK, plus political and social-issue ads worldwide — commercial ads elsewhere are simply not in the data. See [Honest coverage limits (read this first)](#honest-coverage-limits-read-this-first) for the full picture.
+
 ## Contributing
 
 New analyzers, exporters (CSV, Sheets), and niche sample datasets are the most valuable contributions. Read `CONTRIBUTING.md`.
