@@ -4,6 +4,7 @@ import csv
 import os
 import sys
 import tempfile
+import urllib.parse
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -36,6 +37,29 @@ def test_build_url_requires_terms_and_countries():
             raise AssertionError("expected ValueError")
         except ValueError:
             pass
+
+
+def test_build_url_query_params_and_no_access_token():
+    url = build_url("running shoes", ["us", "gb"], version="v22.0", limit=50,
+                    ad_type="POLITICAL_AND_ISSUE_ADS", active_status="ACTIVE")
+    parsed = urllib.parse.urlparse(url)
+    params = urllib.parse.parse_qs(parsed.query)
+    assert parsed.path == "/v22.0/ads_archive"
+    assert params["search_terms"] == ["running shoes"]
+    assert params["ad_reached_countries"] == ['["US", "GB"]']
+    assert params["ad_type"] == ["POLITICAL_AND_ISSUE_ADS"]
+    assert params["ad_active_status"] == ["ACTIVE"]
+    assert params["limit"] == ["50"]
+    assert "access_token" not in params
+    assert "access_token" not in url
+
+
+def test_build_url_empty_search_terms_raises_value_error():
+    try:
+        build_url("", ["US"])
+        raise AssertionError("expected ValueError")
+    except ValueError as exc:
+        assert "search_terms" in str(exc)
 
 
 def test_top_advertisers_ranking():
