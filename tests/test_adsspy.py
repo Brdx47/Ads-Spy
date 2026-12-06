@@ -1,6 +1,7 @@
 """AdsSpy tests. Run: python tests/test_adsspy.py (offline, no token needed)"""
 
 import csv
+import json
 import os
 import sys
 import tempfile
@@ -117,6 +118,32 @@ def test_load_ads_missing_file_raises_file_not_found():
             pass
         else:
             raise AssertionError("expected FileNotFoundError")
+
+
+def test_load_ads_non_list_json_raises_value_error():
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "object.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write('{"id": "ad-1"}')
+        try:
+            load_ads(path)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError")
+
+
+def test_load_ads_invalid_json_raises_json_decode_error():
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "broken.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("{not json")
+        try:
+            load_ads(path)
+        except json.JSONDecodeError:
+            pass
+        else:
+            raise AssertionError("expected JSONDecodeError")
 
 
 def test_tech_sample_loads_with_required_fields():
