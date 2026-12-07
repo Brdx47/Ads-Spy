@@ -15,6 +15,7 @@ from adsspy.analyzer import ad_duration_days  # noqa: E402
 TODAY = date(2026, 11, 30)
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
 TECH_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "tech.json")
+TRAVEL_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "travel_ads.json")
 
 
 def sample_ads():
@@ -123,6 +124,26 @@ def test_tech_sample_loads_with_required_fields():
     ads = load_ads(TECH_SAMPLE)
     assert len(ads) == 8
     assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+
+
+def test_travel_sample_uses_the_same_fields_as_the_general_sample():
+    ads = load_ads(TRAVEL_SAMPLE)
+    reference_fields = set(load_ads(SAMPLE)[0])
+    assert len(ads) == 9
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+    for ad in ads:
+        assert set(ad) == reference_fields, ad["id"]
+
+
+def test_travel_sample_summarizes_without_errors():
+    report = summarize(load_ads(TRAVEL_SAMPLE), today=TODAY)
+    assert report["total_ads"] == 9
+    assert report["active_ads"] == 7 and report["ended_ads"] == 2
+    assert report["advertisers"] == 3
+    assert {item["page_name"] for item in report["top_advertisers"]} == {
+        "Skyline Journeys", "Harborlight Hotels", "Wander Trails Tours"
+    }
+    assert report["longest_running"] and report["keyword_trends"]
 
 
 def test_top_advertisers_empty():
