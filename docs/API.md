@@ -76,6 +76,20 @@ print(is_active(ads[0]), is_active(ads[3]))
 # True False
 ```
 
+### `ads_by_status(ads)`
+
+Splits ads into `"active"` and `"ended"` lists using the same stop-time rule as
+`is_active()`. Ads with a missing or empty `ad_delivery_stop_time` are active.
+Each list preserves the input order and contains the original ad dicts.
+
+```python
+from adsspy import ads_by_status, load_ads
+
+groups = ads_by_status(load_ads("samples/ads.json"))
+print(len(groups["active"]), len(groups["ended"]))
+# 8 2
+```
+
 ### `top_advertisers(ads, n=10)`
 
 Ranks advertiser pages by the number of ads they have in the dataset, most common first. Takes `ads` (a list of ad dicts) and `n` (maximum number of advertisers to return, default `10`). Returns a list of dicts shaped like `{"page_name": ..., "ads": ...}`.

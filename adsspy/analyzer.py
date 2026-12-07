@@ -77,6 +77,14 @@ def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
 
+def ads_by_status(ads: list[Ad]) -> dict[str, list[Ad]]:
+    """Split ads into active and ended groups, preserving their input order."""
+    return {
+        "active": [ad for ad in ads if is_active(ad)],
+        "ended": [ad for ad in ads if not is_active(ad)],
+    }
+
+
 def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
     """Pages ranked by number of ads collected.
 
