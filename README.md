@@ -80,6 +80,27 @@ Trending keywords in ad copy:
 Insight: the oldest active ads reveal winning angles —
 study their copy and creative before writing yours.
 ```
+
+## Public API
+
+All public symbols are exported from `adsspy`:
+
+- `AdLibraryClient`: Client for Meta's official Ad Library API with automatic pagination.
+- `AdsSpyError`: Exception raised on Ad Library API errors or missing credentials.
+- `build_url`: Build an Ad Library API request URL without embedding the access token.
+- `summarize`: Generate a summary report with totals, top advertisers, longest-running ads, and keywords.
+- `top_advertisers`: Rank advertiser pages by number of collected ads.
+- `longest_running`: Rank ads by days running, longest first.
+- `keyword_trends`: Count the most common meaningful words across ad copy.
+- `ad_duration_days`: Calculate how many days an ad ran (or `None` if unknown).
+- `ads_by_age`: Group ads into age buckets from their delivery start date.
+- `ads_by_platform`: Count ads per publisher platform, most common first.
+- `ads_by_status`: Split ads into `active` and `ended` groups.
+- `is_active`: Return `True` if an ad has no delivery stop time.
+- `save_ads`: Save collected ads to a JSON file.
+- `save_ads_csv`: Export collected ads to a CSV file.
+- `load_ads`: Load previously saved ads from a JSON file.
+
 ## Business model (open-core)
 
 
