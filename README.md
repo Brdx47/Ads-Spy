@@ -88,6 +88,7 @@ All public symbols are exported from `adsspy`:
 - `AdLibraryClient`: Client for Meta's official Ad Library API with automatic pagination.
 - `AdsSpyError`: Exception raised on Ad Library API errors or missing credentials.
 - `build_url`: Build an Ad Library API request URL without embedding the access token.
+- `report_to_markdown`: Render a `summarize(ads)` report as Markdown with totals, top advertisers, and longest-running ads. Use `print(report_to_markdown(summarize(ads)))`.
 - `summarize`: Generate a summary report with totals, top advertisers, longest-running ads, and keywords.
 - `top_advertisers`: Rank advertiser pages by number of collected ads.
 - `longest_running`: Rank ads by days running, longest first.

@@ -10,6 +10,7 @@ from .analyzer import (
     keyword_trends,
     longest_running,
     summarize,
+    report_to_markdown,
     top_advertisers,
 )
 from .client import AdLibraryClient, AdsSpyError, build_url
@@ -21,6 +22,7 @@ __all__ = [
     "AdsSpyError",
     "build_url",
     "summarize",
+    "report_to_markdown",
     "top_advertisers",
     "longest_running",
     "keyword_trends",

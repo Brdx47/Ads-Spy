@@ -192,3 +192,28 @@ def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
         "longest_running": longest_running(ads, today=today),
         "keyword_trends": keyword_trends(ads),
     }
+
+
+def report_to_markdown(report: dict[str, Any]) -> str:
+    """Render a summarize() report as a short, shareable Markdown summary."""
+    lines = [
+        "# Ads summary", "",
+        f"- Total ads: {report['total_ads']}",
+        f"- Active ads: {report['active_ads']}",
+        f"- Ended ads: {report['ended_ads']}",
+    ]
+    if not report["total_ads"]:
+        lines.extend(["", "No ads to report."])
+    lines.extend(["", "## Top advertisers", ""])
+    advertisers = report["top_advertisers"]
+    lines.extend(f"- {item['page_name']}: {item['ads']} ads" for item in advertisers)
+    if not advertisers:
+        lines.append("No ads.")
+    lines.extend(["", "## Longest-running ads", ""])
+    longest = report["longest_running"]
+    for item in longest:
+        status = "active" if item["active"] else "ended"
+        lines.append(f"- {item['id']} — {item['page_name']}: {item['days_running']} days ({status})")
+    if not longest:
+        lines.append("No ads.")
+    return "\n".join(lines) + "\n"
