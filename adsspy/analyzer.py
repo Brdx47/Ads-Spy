@@ -83,6 +83,22 @@ def ads_by_platform(ads: list[Ad]) -> list[dict[str, Any]]:
             for platform, count in counts.most_common()]
 
 
+def ads_by_month(ads: list[Ad]) -> list[dict[str, Any]]:
+    """Ads counted per delivery-start month (YYYY-MM), most recent first.
+
+    Example:
+        >>> ads_by_month([{"ad_delivery_start_time": "2026-10-05"}, {"ad_delivery_start_time": "2026-11-20"}])
+        [{'month': '2026-11', 'ads': 1}, {'month': '2026-10', 'ads': 1}]
+    """
+    counts = Counter()
+    for ad in ads:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        if started is not None:
+            counts[f"{started.year:04d}-{started.month:02d}"] += 1
+    return [{"month": month, "ads": counts[month]}
+            for month in sorted(counts, reverse=True)]
+
+
 def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
