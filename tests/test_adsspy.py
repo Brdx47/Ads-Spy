@@ -473,6 +473,18 @@ def test_client_handles_empty_data_page():
     assert FakeClient().search_ads("shoes", ["FR"]) == []
 
 
+def test_demo_top_option_limits_top_advertisers():
+    import contextlib
+    import io
+    import demo
+
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        demo.main(["--top", "2"])
+    output = buf.getvalue()
+    assert "SoundWave Audio: 4 ads" in output
+    assert "PulseGear: 3 ads" in output
+    assert "AriaSound: 3 ads" not in output
 def test_client_raises_when_access_token_missing():
     saved = os.environ.pop("META_ACCESS_TOKEN", None)
     original_urlopen = urllib.request.urlopen

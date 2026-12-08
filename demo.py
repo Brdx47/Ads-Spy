@@ -11,7 +11,7 @@ import sys
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(__file__))
-from adsspy import load_ads, summarize  # noqa: E402
+from adsspy import load_ads, summarize, top_advertisers  # noqa: E402
 
 
 def main(argv=None):
@@ -19,6 +19,8 @@ def main(argv=None):
         description="Analyze sample competitor ads without network access.",
         epilog=("Examples:\n"
                 "  python demo.py\n"
+                "  python demo.py --top 3\n"
+                "  python demo.py --top 3 samples/travel_ads.json\n"
                 "  python demo.py samples/tech.json\n"
                 "  python demo.py --help\n"
                 "  python -m adsspy"),
@@ -29,6 +31,13 @@ def main(argv=None):
         nargs="?",
         default=None,
         help="optional path to a sample JSON file (default: samples/ads.json)",
+    )
+    parser.add_argument(
+        "--top",
+        type=int,
+        default=10,
+        metavar="N",
+        help="number of top advertisers to show (default: 10)",
     )
     args = parser.parse_args(argv)
     if args.sample:
@@ -49,7 +58,7 @@ def main(argv=None):
           f"from {report['advertisers']} advertisers")
 
     print("\nTop advertisers:")
-    for item in report["top_advertisers"]:
+    for item in top_advertisers(ads, n=args.top):
         print(f"  {item['page_name']}: {item['ads']} ads")
 
     print("\nLongest-running ads (long-running usually = profitable):")
