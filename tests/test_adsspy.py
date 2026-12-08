@@ -5,12 +5,15 @@ import json
 import os
 import sys
 import tempfile
+import urllib.request
 import urllib.parse
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (  # noqa: E402
+
+from adsspy import (
     AdLibraryClient,
+    AdsSpyError,
     ads_by_age,
     ads_by_platform,
     ads_by_status,
@@ -23,6 +26,7 @@ from adsspy import (  # noqa: E402
     summarize,
     top_advertisers,
 )
+
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
 
@@ -419,6 +423,28 @@ def test_client_handles_empty_data_page():
             return {"data": []}
 
     assert FakeClient().search_ads("shoes", ["FR"]) == []
+
+
+def test_client_raises_when_access_token_missing():
+    saved = os.environ.pop("META_ACCESS_TOKEN", None)
+    original_urlopen = urllib.request.urlopen
+
+    def _no_network(*args, **kwargs):
+        raise AssertionError("network request attempted without an access token")
+
+    urllib.request.urlopen = _no_network
+    try:
+        client = AdLibraryClient(access_token=None)
+        try:
+            client.search_ads("shoes", ["FR"])
+        except AdsSpyError as exc:
+            assert str(exc) == "No access token. Set META_ACCESS_TOKEN (see docs/SETUP.md)."
+        else:
+            raise AssertionError("expected AdsSpyError when no access token is set")
+    finally:
+        urllib.request.urlopen = original_urlopen
+        if saved is not None:
+            os.environ["META_ACCESS_TOKEN"] = saved
 
 
 if __name__ == "__main__":
