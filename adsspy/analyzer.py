@@ -26,7 +26,12 @@ def _parse_date(value: Any) -> Optional[date]:
 
 
 def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
-    """How many days an ad ran (start -> stop, or start -> today). None if unknown."""
+    """How many days an ad ran (start -> stop, or start -> today). None if unknown.
+
+    Example:
+        >>> ad_duration_days({"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"}, today=date(2026, 11, 30))
+        10
+    """
     start = _parse_date(ad.get("ad_delivery_start_time"))
     if start is None:
         return None
@@ -63,7 +68,12 @@ def ads_by_age(ads: list[Ad], today: Optional[date] = None) -> dict[str, int]:
 
 
 def ads_by_platform(ads: list[Ad]) -> list[dict[str, Any]]:
-    """Ads counted per publisher platform, most common first."""
+    """Ads counted per publisher platform, most common first.
+
+    Example:
+        >>> ads_by_platform([{"publisher_platforms": ["facebook", "instagram"]}, {"publisher_platforms": ["facebook"]}])
+        [{'platform': 'facebook', 'ads': 2}, {'platform': 'instagram', 'ads': 1}]
+    """
     counts = Counter()
     for ad in ads:
         platforms = ad.get("publisher_platforms") or []
