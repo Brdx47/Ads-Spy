@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from adsspy import (  # noqa: E402
     AdLibraryClient,
     ads_by_age,
+    ads_by_month,
     ads_by_platform,
     ads_by_status,
     build_url,
@@ -322,6 +323,32 @@ def test_ads_by_platform_missing_field():
         {"platform": "facebook", "ads": 1},
         {"platform": "instagram", "ads": 1},
     ]
+
+
+def test_ads_by_month_sample_data():
+    assert ads_by_month(sample_ads()) == [
+        {"month": "2026-11", "ads": 3},
+        {"month": "2026-10", "ads": 1},
+        {"month": "2026-09", "ads": 2},
+        {"month": "2026-08", "ads": 1},
+        {"month": "2026-07", "ads": 1},
+        {"month": "2026-06", "ads": 1},
+        {"month": "2026-05", "ads": 1},
+    ]
+
+
+def test_ads_by_month_empty():
+    assert ads_by_month([]) == []
+
+
+def test_ads_by_month_ignores_missing_and_invalid_dates():
+    ads = [
+        {"id": "1", "ad_delivery_start_time": "2026-11-20"},
+        {"id": "2"},
+        {"id": "3", "ad_delivery_start_time": None},
+        {"id": "4", "ad_delivery_start_time": "not-a-date"},
+    ]
+    assert ads_by_month(ads) == [{"month": "2026-11", "ads": 1}]
 
 
 def test_ads_by_status_sample_data():
