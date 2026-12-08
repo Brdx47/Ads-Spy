@@ -12,6 +12,7 @@ AdsSpy collects ads through Meta's **official Ad Library API** and analyzes them
 - **Longest-running ads** — the market's silent vote for what works
 - **Keyword trends** in ad copy (offers, hooks, angles everyone uses)
 - **Active vs. ended** campaigns, with full history you save yourself
+- **Ads grouped by status** — get the active and ended ad records separately
 
 ```python
 from adsspy import AdLibraryClient, summarize

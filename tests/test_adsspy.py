@@ -5,13 +5,28 @@ import json
 import os
 import sys
 import tempfile
+import urllib.request
 import urllib.parse
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (AdLibraryClient, AdsSpyError, ads_by_age, ads_by_platform, build_url,  # noqa: E402
-                    keyword_trends, load_ads, longest_running, save_ads, save_ads_csv, summarize,
-                    top_advertisers)
+
+from adsspy import (
+    AdLibraryClient,
+    AdsSpyError,
+    ads_by_age,
+    ads_by_platform,
+    ads_by_status,
+    build_url,
+    keyword_trends,
+    load_ads,
+    longest_running,
+    save_ads,
+    save_ads_csv,
+    summarize,
+    top_advertisers,
+)
+
 
 from adsspy.analyzer import ad_duration_days  # noqa: E402
 
@@ -311,7 +326,27 @@ def test_ads_by_platform_missing_field():
         {"platform": "facebook", "ads": 1},
         {"platform": "instagram", "ads": 1},
     ]
-    
+
+
+def test_ads_by_status_sample_data():
+    groups = ads_by_status(sample_ads())
+    assert len(groups["active"]) == 8
+    assert len(groups["ended"]) == 2
+    assert all(not ad.get("ad_delivery_stop_time") for ad in groups["active"])
+    assert all(ad.get("ad_delivery_stop_time") for ad in groups["ended"])
+
+
+def test_ads_by_status_empty():
+    assert ads_by_status([]) == {"active": [], "ended": []}
+
+
+def test_ads_by_status_missing_stop_date_is_active():
+    active = {"id": "running"}
+    ended = {"id": "finished", "ad_delivery_stop_time": "2026-11-15"}
+    groups = ads_by_status([active, ended])
+    assert groups == {"active": [active], "ended": [ended]}
+
+
 def test_save_ads_csv_round_trip():
     ads = [{
         "page_name": "Demo Co",
