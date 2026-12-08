@@ -5,13 +5,17 @@ import json
 import os
 import sys
 import tempfile
+import urllib.request
 import urllib.parse
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from adsspy import (  # noqa: E402
+
+from adsspy import (
     AdLibraryClient,
+    AdsSpyError,
     ads_by_age,
+    ads_by_month,
     ads_by_platform,
     ads_by_status,
     build_url,
@@ -24,12 +28,14 @@ from adsspy import (  # noqa: E402
     top_advertisers,
 )
 
+
 from adsspy.analyzer import ad_duration_days  # noqa: E402
 
 TODAY = date(2026, 11, 30)
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
 TECH_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "tech.json")
 TRAVEL_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "travel_ads.json")
+FOOD_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "food_ads.json")
 
 
 def sample_ads():
@@ -220,6 +226,26 @@ def test_travel_sample_summarizes_without_errors():
     assert report["longest_running"] and report["keyword_trends"]
 
 
+def test_food_sample_uses_the_same_fields_as_the_general_sample():
+    ads = load_ads(FOOD_SAMPLE)
+    reference_fields = set(load_ads(SAMPLE)[0])
+    assert len(ads) == 9
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+    for ad in ads:
+        assert set(ad) == reference_fields, ad["id"]
+
+
+def test_food_sample_summarizes_without_errors():
+    report = summarize(load_ads(FOOD_SAMPLE), today=TODAY)
+    assert report["total_ads"] == 9
+    assert report["active_ads"] == 7 and report["ended_ads"] == 2
+    assert report["advertisers"] == 3
+    assert {item["page_name"] for item in report["top_advertisers"]} == {
+        "Rosewood Kitchen", "Copperline Coffee Roasters", "Harvest Box Meal Kits"
+    }
+    assert report["longest_running"] and report["keyword_trends"]
+
+
 def test_top_advertisers_empty():
     assert top_advertisers([]) == []
 
@@ -322,6 +348,32 @@ def test_ads_by_platform_missing_field():
         {"platform": "facebook", "ads": 1},
         {"platform": "instagram", "ads": 1},
     ]
+
+
+def test_ads_by_month_sample_data():
+    assert ads_by_month(sample_ads()) == [
+        {"month": "2026-11", "ads": 3},
+        {"month": "2026-10", "ads": 1},
+        {"month": "2026-09", "ads": 2},
+        {"month": "2026-08", "ads": 1},
+        {"month": "2026-07", "ads": 1},
+        {"month": "2026-06", "ads": 1},
+        {"month": "2026-05", "ads": 1},
+    ]
+
+
+def test_ads_by_month_empty():
+    assert ads_by_month([]) == []
+
+
+def test_ads_by_month_ignores_missing_and_invalid_dates():
+    ads = [
+        {"id": "1", "ad_delivery_start_time": "2026-11-20"},
+        {"id": "2"},
+        {"id": "3", "ad_delivery_start_time": None},
+        {"id": "4", "ad_delivery_start_time": "not-a-date"},
+    ]
+    assert ads_by_month(ads) == [{"month": "2026-11", "ads": 1}]
 
 
 def test_ads_by_status_sample_data():
@@ -433,6 +485,26 @@ def test_demo_top_option_limits_top_advertisers():
     assert "SoundWave Audio: 4 ads" in output
     assert "PulseGear: 3 ads" in output
     assert "AriaSound: 3 ads" not in output
+def test_client_raises_when_access_token_missing():
+    saved = os.environ.pop("META_ACCESS_TOKEN", None)
+    original_urlopen = urllib.request.urlopen
+
+    def _no_network(*args, **kwargs):
+        raise AssertionError("network request attempted without an access token")
+
+    urllib.request.urlopen = _no_network
+    try:
+        client = AdLibraryClient(access_token=None)
+        try:
+            client.search_ads("shoes", ["FR"])
+        except AdsSpyError as exc:
+            assert str(exc) == "No access token. Set META_ACCESS_TOKEN (see docs/SETUP.md)."
+        else:
+            raise AssertionError("expected AdsSpyError when no access token is set")
+    finally:
+        urllib.request.urlopen = original_urlopen
+        if saved is not None:
+            os.environ["META_ACCESS_TOKEN"] = saved
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 from .analyzer import (
     ad_duration_days,
     ads_by_age,
+    ads_by_month,
     ads_by_platform,
     ads_by_status,
     is_active,
@@ -25,6 +26,7 @@ __all__ = [
     "keyword_trends",
     "ad_duration_days",
     "ads_by_age",
+    "ads_by_month",
     "ads_by_platform",
     "ads_by_status",
     "is_active",

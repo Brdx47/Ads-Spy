@@ -26,7 +26,12 @@ def _parse_date(value: Any) -> Optional[date]:
 
 
 def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
-    """How many days an ad ran (start -> stop, or start -> today). None if unknown."""
+    """How many days an ad ran (start -> stop, or start -> today). None if unknown.
+
+    Example:
+        >>> ad_duration_days({"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"}, today=date(2026, 11, 30))
+        10
+    """
     start = _parse_date(ad.get("ad_delivery_start_time"))
     if start is None:
         return None
@@ -63,7 +68,12 @@ def ads_by_age(ads: list[Ad], today: Optional[date] = None) -> dict[str, int]:
 
 
 def ads_by_platform(ads: list[Ad]) -> list[dict[str, Any]]:
-    """Ads counted per publisher platform, most common first."""
+    """Ads counted per publisher platform, most common first.
+
+    Example:
+        >>> ads_by_platform([{"publisher_platforms": ["facebook", "instagram"]}, {"publisher_platforms": ["facebook"]}])
+        [{'platform': 'facebook', 'ads': 2}, {'platform': 'instagram', 'ads': 1}]
+    """
     counts = Counter()
     for ad in ads:
         platforms = ad.get("publisher_platforms") or []
@@ -71,6 +81,22 @@ def ads_by_platform(ads: list[Ad]) -> list[dict[str, Any]]:
             counts[platform] += 1
     return [{"platform": platform, "ads": count}
             for platform, count in counts.most_common()]
+
+
+def ads_by_month(ads: list[Ad]) -> list[dict[str, Any]]:
+    """Ads counted per delivery-start month (YYYY-MM), most recent first.
+
+    Example:
+        >>> ads_by_month([{"ad_delivery_start_time": "2026-10-05"}, {"ad_delivery_start_time": "2026-11-20"}])
+        [{'month': '2026-11', 'ads': 1}, {'month': '2026-10', 'ads': 1}]
+    """
+    counts = Counter()
+    for ad in ads:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        if started is not None:
+            counts[f"{started.year:04d}-{started.month:02d}"] += 1
+    return [{"month": month, "ads": counts[month]}
+            for month in sorted(counts, reverse=True)]
 
 
 def is_active(ad: Ad) -> bool:
