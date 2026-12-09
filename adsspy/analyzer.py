@@ -40,6 +40,18 @@ def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
     return max(0, (end - start).days)
 
 
+def average_ad_duration(ads: list[Ad], today: Optional[date] = None) -> float:
+    """Mean ad duration in days, rounded to 1 decimal (0.0 for no ads).
+
+    Example:
+        >>> ads = [{"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"}, {"ad_delivery_start_time": "2026-11-25"}]
+        >>> average_ad_duration(ads, today=date(2026, 11, 30))
+        7.5
+    """
+    durations = [d for d in (ad_duration_days(ad, today=today) for ad in ads) if d is not None]
+    if not durations:
+        return 0.0
+    return round(sum(durations) / len(durations), 1)
 def median_ad_duration(ads: list[Ad], today: Optional[date] = None) -> float:
     """Median known ad duration in days (0.0 when no duration is available).
 

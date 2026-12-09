@@ -18,6 +18,7 @@ from adsspy import (
     ads_by_month,
     ads_by_platform,
     ads_by_status,
+    average_ad_duration,
     ads_by_weekday,
     build_url,
     filter_ads_by_keyword,
@@ -613,6 +614,23 @@ def test_report_to_markdown_does_not_change_input():
     assert json.dumps(report) == original
 
 
+def test_average_ad_duration_known_mean():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"},  # 10 days
+        {"ad_delivery_start_time": "2026-11-25"},  # 5 days at TODAY
+        {"ad_delivery_start_time": "2026-11-28"},  # 2 days at TODAY
+    ]
+    assert average_ad_duration(ads, today=TODAY) == 5.7
+
+
+def test_average_ad_duration_empty_and_missing_dates():
+    assert average_ad_duration([], today=TODAY) == 0.0
+    ads = [
+        {"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"},  # 10 days
+        {"id": "missing-start"},
+    ]
+    assert average_ad_duration(ads, today=TODAY) == 10.0
+    assert average_ad_duration([{"id": "no-date"}], today=TODAY) == 0.0
 def test_filter_ads_by_keyword_matches_body_title_and_case():
     body_match = {"id": "1", "ad_creative_bodies": ["Free shipping on all orders"]}
     title_match = {"id": "2", "ad_creative_bodies": ["Great audio"], "ad_creative_link_titles": ["FREE Trial"]}
