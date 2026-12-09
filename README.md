@@ -91,6 +91,7 @@ All public symbols are exported from `adsspy`:
 - `report_to_markdown`: Render a `summarize(ads)` report as Markdown with totals, top advertisers, and longest-running ads. Use `print(report_to_markdown(summarize(ads)))`.
 - `summarize`: Generate a summary report with totals, top advertisers, longest-running ads, and keywords.
 - `top_advertisers`: Rank advertiser pages by number of collected ads.
+- `unique_advertisers(ads)`: List distinct non-empty advertiser names, sorted ignoring case. Case variants collapse to the first spelling seen; missing or non-string names are skipped.
 - `filter_ads_by_advertiser(ads, page_name)`: Keep ads from one page, matching exactly regardless of case and surrounding whitespace. The original order is preserved; blank or missing names are ignored.
 - `longest_running`: Rank ads by days running, longest first.
 - `keyword_trends`: Count the most common meaningful words across ad copy.
