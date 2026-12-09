@@ -180,6 +180,18 @@ def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
             for name, count in counts.most_common(n)]
 
 
+def filter_ads_by_advertiser(ads: list[Ad], page_name: str) -> list[Ad]:
+    """Ads from one advertiser, matched exactly ignoring case and surrounding whitespace."""
+    name = page_name.strip().casefold()
+    if not name:
+        return []
+    return [
+        ad for ad in ads
+        if isinstance(ad.get("page_name"), str)
+        and ad["page_name"].strip().casefold() == name
+    ]
+
+
 def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) -> list[dict[str, Any]]:
     """Ads ranked by days running — long-running usually means profitable.
 
