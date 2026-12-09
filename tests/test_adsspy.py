@@ -19,10 +19,13 @@ from adsspy import (
     ads_by_platform,
     ads_by_status,
     average_ad_duration,
+    ads_by_weekday,
     build_url,
+    filter_ads_by_keyword,
     keyword_trends,
     load_ads,
     longest_running,
+    median_ad_duration,
     save_ads,
     save_ads_csv,
     summarize,
@@ -94,6 +97,39 @@ def test_longest_running_ad_is_oldest_active():
     assert ranked[0]["id"] == "ad-007", ranked[0]          # started 2026-05-20
     assert ranked[0]["days_running"] == 194, ranked[0]
     assert ranked[0]["active"] is True
+
+
+def test_median_ad_duration_odd_count():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-11"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+    ]
+    assert median_ad_duration(ads, today=TODAY) == 4.0
+
+
+def test_median_ad_duration_even_count_averages_middle_values():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-11"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-09"},
+    ]
+    assert median_ad_duration(ads, today=TODAY) == 6.0
+
+
+def test_median_ad_duration_empty_returns_zero():
+    assert median_ad_duration([], today=TODAY) == 0.0
+
+
+def test_median_ad_duration_skips_ads_without_a_valid_start_date():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        {"ad_delivery_stop_time": "2026-11-20"},
+        {"ad_delivery_start_time": "not-a-date", "ad_delivery_stop_time": "2026-11-20"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-09"},
+    ]
+    assert median_ad_duration(ads, today=TODAY) == 5.0
 
 
 def test_ended_ad_duration_uses_stop_date():
@@ -378,6 +414,49 @@ def test_ads_by_month_ignores_missing_and_invalid_dates():
     assert ads_by_month(ads) == [{"month": "2026-11", "ads": 1}]
 
 
+def test_ads_by_weekday_known_dates():
+    # 2026-11-30 is Monday, 2026-12-02 is Wednesday, 2026-12-06 is Sunday
+    ads = [
+        {"id": "1", "ad_delivery_start_time": "2026-11-30"},
+        {"id": "2", "ad_delivery_start_time": "2026-11-30"},
+        {"id": "3", "ad_delivery_start_time": "2026-12-02"},
+        {"id": "4", "ad_delivery_start_time": "2026-12-06"},
+    ]
+    assert ads_by_weekday(ads) == [
+        {"weekday": "Monday", "ads": 2},
+        {"weekday": "Tuesday", "ads": 0},
+        {"weekday": "Wednesday", "ads": 1},
+        {"weekday": "Thursday", "ads": 0},
+        {"weekday": "Friday", "ads": 0},
+        {"weekday": "Saturday", "ads": 0},
+        {"weekday": "Sunday", "ads": 1},
+    ]
+
+
+def test_ads_by_weekday_empty():
+    assert ads_by_weekday([]) == [
+        {"weekday": "Monday", "ads": 0},
+        {"weekday": "Tuesday", "ads": 0},
+        {"weekday": "Wednesday", "ads": 0},
+        {"weekday": "Thursday", "ads": 0},
+        {"weekday": "Friday", "ads": 0},
+        {"weekday": "Saturday", "ads": 0},
+        {"weekday": "Sunday", "ads": 0},
+    ]
+
+
+def test_ads_by_weekday_ignores_missing_and_invalid_dates():
+    ads = [
+        {"id": "1", "ad_delivery_start_time": "2026-11-30"},
+        {"id": "2"},
+        {"id": "3", "ad_delivery_start_time": None},
+        {"id": "4", "ad_delivery_start_time": "not-a-date"},
+    ]
+    result = ads_by_weekday(ads)
+    assert result[0] == {"weekday": "Monday", "ads": 1}
+    assert sum(item["ads"] for item in result) == 1
+
+
 def test_ads_by_status_sample_data():
     groups = ads_by_status(sample_ads())
     assert len(groups["active"]) == 8
@@ -552,6 +631,24 @@ def test_average_ad_duration_empty_and_missing_dates():
     ]
     assert average_ad_duration(ads, today=TODAY) == 10.0
     assert average_ad_duration([{"id": "no-date"}], today=TODAY) == 0.0
+def test_filter_ads_by_keyword_matches_body_title_and_case():
+    body_match = {"id": "1", "ad_creative_bodies": ["Free shipping on all orders"]}
+    title_match = {"id": "2", "ad_creative_bodies": ["Great audio"], "ad_creative_link_titles": ["FREE Trial"]}
+    no_match = {"id": "3", "ad_creative_bodies": ["Premium sound"], "ad_creative_link_titles": ["Shop Now"]}
+    missing = {"id": "4"}
+    empty = {"id": "5", "ad_creative_bodies": None, "ad_creative_link_titles": []}
+
+    ads = [body_match, no_match, missing, empty, title_match]
+    result = filter_ads_by_keyword(ads, "FrEe")
+    assert result == [body_match, title_match]
+    assert result[0] is body_match and result[1] is title_match
+
+
+def test_filter_ads_by_keyword_no_matches_and_empty_keyword():
+    ads = sample_ads()
+    assert filter_ads_by_keyword(ads, "zzzznotpresent") == []
+    assert filter_ads_by_keyword(ads, "") == []
+    assert filter_ads_by_keyword([], "headphones") == []
 
 
 if __name__ == "__main__":

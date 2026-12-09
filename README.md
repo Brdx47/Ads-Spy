@@ -93,11 +93,13 @@ All public symbols are exported from `adsspy`:
 - `top_advertisers`: Rank advertiser pages by number of collected ads.
 - `longest_running`: Rank ads by days running, longest first.
 - `keyword_trends`: Count the most common meaningful words across ad copy.
+- `filter_ads_by_keyword`: Keep only ads whose creative text mentions a keyword (case-insensitive).
 - `ad_duration_days`: Calculate how many days an ad ran (or `None` if unknown).
 - `average_ad_duration`: Mean ad duration in days, rounded to 1 decimal (`0.0` for no ads).
 - `ads_by_age`: Group ads into age buckets from their delivery start date.
 - `ads_by_platform`: Count ads per publisher platform, most common first.
 - `ads_by_status`: Split ads into `active` and `ended` groups.
+- `ads_by_weekday`: Count ads per delivery-start weekday, Monday first.
 - `is_active`: Return `True` if an ad has no delivery stop time.
 - `save_ads`: Save collected ads to a JSON file.
 - `save_ads_csv`: Export collected ads to a CSV file.
