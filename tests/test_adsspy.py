@@ -25,6 +25,7 @@ from adsspy import (
     save_ads,
     save_ads_csv,
     summarize,
+    report_to_markdown,
     top_advertisers,
 )
 
@@ -505,6 +506,32 @@ def test_client_raises_when_access_token_missing():
         urllib.request.urlopen = original_urlopen
         if saved is not None:
             os.environ["META_ACCESS_TOKEN"] = saved
+
+
+def test_report_to_markdown_sample():
+    report = summarize(sample_ads(), today=TODAY)
+    rendered = report_to_markdown(report)
+    assert "- Total ads: 10" in rendered
+    assert "- Active ads: 8" in rendered
+    assert "- Ended ads: 2" in rendered
+    assert "- SoundWave Audio: 4 ads" in rendered
+    assert "- ad-007 — AriaSound: 194 days (active)" in rendered
+    assert "## Top advertisers" in rendered
+    assert "## Longest-running ads" in rendered
+
+
+def test_report_to_markdown_empty():
+    rendered = report_to_markdown(summarize([], today=TODAY))
+    assert "- Total ads: 0" in rendered
+    assert "No ads to report." in rendered
+    assert rendered.count("No ads.") == 2
+
+
+def test_report_to_markdown_does_not_change_input():
+    report = summarize(sample_ads(), today=TODAY)
+    original = json.dumps(report)
+    assert report_to_markdown(report) == report_to_markdown(report)
+    assert json.dumps(report) == original
 
 
 if __name__ == "__main__":
