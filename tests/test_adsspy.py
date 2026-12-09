@@ -41,6 +41,7 @@ SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "ads.json")
 TECH_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "tech.json")
 TRAVEL_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "travel_ads.json")
 FOOD_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "food_ads.json")
+BEAUTY_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "beauty_ads.json")
 
 
 def sample_ads():
@@ -280,6 +281,26 @@ def test_food_sample_summarizes_without_errors():
     assert report["advertisers"] == 3
     assert {item["page_name"] for item in report["top_advertisers"]} == {
         "Rosewood Kitchen", "Copperline Coffee Roasters", "Harvest Box Meal Kits"
+    }
+    assert report["longest_running"] and report["keyword_trends"]
+
+
+def test_beauty_sample_uses_the_same_fields_as_the_general_sample():
+    ads = load_ads(BEAUTY_SAMPLE)
+    reference_fields = set(load_ads(SAMPLE)[0])
+    assert len(ads) == 9
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+    for ad in ads:
+        assert set(ad) == reference_fields, ad["id"]
+
+
+def test_beauty_sample_summarizes_without_errors():
+    report = summarize(load_ads(BEAUTY_SAMPLE), today=TODAY)
+    assert report["total_ads"] == 9
+    assert report["active_ads"] == 7 and report["ended_ads"] == 2
+    assert report["advertisers"] == 3
+    assert {item["page_name"] for item in report["top_advertisers"]} == {
+        "Lumina Botanicals", "Velvet Hue Cosmetics", "SilkStrand Hair Care"
     }
     assert report["longest_running"] and report["keyword_trends"]
 
