@@ -22,6 +22,7 @@ from adsspy import (
     keyword_trends,
     load_ads,
     longest_running,
+    median_ad_duration,
     save_ads,
     save_ads_csv,
     summarize,
@@ -93,6 +94,39 @@ def test_longest_running_ad_is_oldest_active():
     assert ranked[0]["id"] == "ad-007", ranked[0]          # started 2026-05-20
     assert ranked[0]["days_running"] == 194, ranked[0]
     assert ranked[0]["active"] is True
+
+
+def test_median_ad_duration_odd_count():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-11"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+    ]
+    assert median_ad_duration(ads, today=TODAY) == 4.0
+
+
+def test_median_ad_duration_even_count_averages_middle_values():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-11"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-09"},
+    ]
+    assert median_ad_duration(ads, today=TODAY) == 6.0
+
+
+def test_median_ad_duration_empty_returns_zero():
+    assert median_ad_duration([], today=TODAY) == 0.0
+
+
+def test_median_ad_duration_skips_ads_without_a_valid_start_date():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        {"ad_delivery_stop_time": "2026-11-20"},
+        {"ad_delivery_start_time": "not-a-date", "ad_delivery_stop_time": "2026-11-20"},
+        {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-09"},
+    ]
+    assert median_ad_duration(ads, today=TODAY) == 5.0
 
 
 def test_ended_ad_duration_uses_stop_date():
