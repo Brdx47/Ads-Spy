@@ -94,6 +94,7 @@ All public symbols are exported from `adsspy`:
 - `longest_running`: Rank ads by days running, longest first.
 - `keyword_trends`: Count the most common meaningful words across ad copy.
 - `ad_duration_days`: Calculate how many days an ad ran (or `None` if unknown).
+- `average_ad_duration`: Mean ad duration in days, rounded to 1 decimal (`0.0` for no ads).
 - `ads_by_age`: Group ads into age buckets from their delivery start date.
 - `ads_by_platform`: Count ads per publisher platform, most common first.
 - `ads_by_status`: Split ads into `active` and `ended` groups.

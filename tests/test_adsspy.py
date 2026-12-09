@@ -18,6 +18,7 @@ from adsspy import (
     ads_by_month,
     ads_by_platform,
     ads_by_status,
+    average_ad_duration,
     build_url,
     keyword_trends,
     load_ads,
@@ -532,6 +533,25 @@ def test_report_to_markdown_does_not_change_input():
     original = json.dumps(report)
     assert report_to_markdown(report) == report_to_markdown(report)
     assert json.dumps(report) == original
+
+
+def test_average_ad_duration_known_mean():
+    ads = [
+        {"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"},  # 10 days
+        {"ad_delivery_start_time": "2026-11-25"},  # 5 days at TODAY
+        {"ad_delivery_start_time": "2026-11-28"},  # 2 days at TODAY
+    ]
+    assert average_ad_duration(ads, today=TODAY) == 5.7
+
+
+def test_average_ad_duration_empty_and_missing_dates():
+    assert average_ad_duration([], today=TODAY) == 0.0
+    ads = [
+        {"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"},  # 10 days
+        {"id": "missing-start"},
+    ]
+    assert average_ad_duration(ads, today=TODAY) == 10.0
+    assert average_ad_duration([{"id": "no-date"}], today=TODAY) == 0.0
 
 
 if __name__ == "__main__":
