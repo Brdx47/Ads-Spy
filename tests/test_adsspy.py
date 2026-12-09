@@ -27,6 +27,7 @@ from adsspy import (
     load_ads,
     longest_running,
     median_ad_duration,
+    newest_ads,
     save_ads,
     save_ads_csv,
     summarize,
@@ -716,6 +717,33 @@ def test_filter_ads_by_advertiser_missing_empty_and_no_matches():
     assert filter_ads_by_advertiser(ads, "Demo") == []
     assert filter_ads_by_advertiser(ads, " ") == []
     assert filter_ads_by_advertiser([], "Demo") == []
+
+
+def test_newest_ads_orders_dates_and_keeps_unknown_last():
+    ads = [
+        {"id": "missing"},
+        {"id": "old", "ad_delivery_start_time": "2026-01-01"},
+        {"id": "recent", "ad_delivery_start_time": "2026-06-01"},
+        {"id": "bad", "ad_delivery_start_time": "not a date"},
+        {"id": "tied", "ad_delivery_start_time": "2026-06-01T10:00:00Z"},
+        {"id": "minimum", "ad_delivery_start_time": "0001-01-01"},
+    ]
+    original = json.dumps(ads)
+    result = newest_ads(ads)
+    assert [ad["id"] for ad in result] == [
+        "recent", "tied", "old", "minimum", "missing", "bad"
+    ]
+    assert result[0] is ads[2]
+    assert json.dumps(ads) == original
+
+
+def test_newest_ads_limits_results():
+    ads = [{"ad_delivery_start_time": "2026-01-01"}] * 12
+    assert len(newest_ads(ads)) == 10
+    assert len(newest_ads(ads, n=2)) == 2
+    assert newest_ads(ads, n=0) == []
+    assert newest_ads(ads, n=-1) == []
+    assert newest_ads([]) == []
 
 
 if __name__ == "__main__":

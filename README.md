@@ -93,6 +93,7 @@ All public symbols are exported from `adsspy`:
 - `top_advertisers`: Rank advertiser pages by number of collected ads.
 - `filter_ads_by_advertiser(ads, page_name)`: Keep ads from one page, matching exactly regardless of case and surrounding whitespace. The original order is preserved; blank or missing names are ignored.
 - `longest_running`: Rank ads by days running, longest first.
+- `newest_ads(ads, n=10)`: Return the newest ads by delivery start date, with missing or invalid dates last. The input list is unchanged.
 - `keyword_trends`: Count the most common meaningful words across ad copy.
 - `filter_ads_by_keyword`: Keep only ads whose creative text mentions a keyword (case-insensitive).
 - `ad_duration_days`: Calculate how many days an ad ran (or `None` if unknown).
