@@ -3,6 +3,7 @@
 import re
 from collections import Counter
 from datetime import date
+from statistics import median
 from typing import Any, Optional
 
 Ad = dict[str, Any]
@@ -37,6 +38,27 @@ def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
         return None
     end = _parse_date(ad.get("ad_delivery_stop_time")) or (today or date.today())
     return max(0, (end - start).days)
+
+
+def median_ad_duration(ads: list[Ad], today: Optional[date] = None) -> float:
+    """Median known ad duration in days (0.0 when no duration is available).
+
+    Ads without a valid delivery start date are ignored.
+
+    Example:
+        >>> median_ad_duration([
+        ...     {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        ...     {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-11"},
+        ...     {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        ... ], today=date(2026, 11, 30))
+        4.0
+    """
+    durations = []
+    for ad in ads:
+        duration = ad_duration_days(ad, today=today)
+        if duration is not None:
+            durations.append(duration)
+    return float(median(durations)) if durations else 0.0
 
 
 def ads_by_age(ads: list[Ad], today: Optional[date] = None) -> dict[str, int]:
