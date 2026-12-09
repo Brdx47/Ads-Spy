@@ -19,6 +19,7 @@ from adsspy import (
     ads_by_platform,
     ads_by_status,
     build_url,
+    filter_ads_by_keyword,
     keyword_trends,
     load_ads,
     longest_running,
@@ -532,6 +533,26 @@ def test_report_to_markdown_does_not_change_input():
     original = json.dumps(report)
     assert report_to_markdown(report) == report_to_markdown(report)
     assert json.dumps(report) == original
+
+
+def test_filter_ads_by_keyword_matches_body_title_and_case():
+    body_match = {"id": "1", "ad_creative_bodies": ["Free shipping on all orders"]}
+    title_match = {"id": "2", "ad_creative_bodies": ["Great audio"], "ad_creative_link_titles": ["FREE Trial"]}
+    no_match = {"id": "3", "ad_creative_bodies": ["Premium sound"], "ad_creative_link_titles": ["Shop Now"]}
+    missing = {"id": "4"}
+    empty = {"id": "5", "ad_creative_bodies": None, "ad_creative_link_titles": []}
+
+    ads = [body_match, no_match, missing, empty, title_match]
+    result = filter_ads_by_keyword(ads, "FrEe")
+    assert result == [body_match, title_match]
+    assert result[0] is body_match and result[1] is title_match
+
+
+def test_filter_ads_by_keyword_no_matches_and_empty_keyword():
+    ads = sample_ads()
+    assert filter_ads_by_keyword(ads, "zzzznotpresent") == []
+    assert filter_ads_by_keyword(ads, "") == []
+    assert filter_ads_by_keyword([], "headphones") == []
 
 
 if __name__ == "__main__":

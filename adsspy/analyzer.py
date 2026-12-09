@@ -171,6 +171,31 @@ def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
             for word, count in counter.most_common(n)]
 
 
+def filter_ads_by_keyword(ads: list[Ad], keyword: str) -> list[Ad]:
+    """Ads whose creative text contains keyword (case-insensitive).
+
+    Example:
+        >>> ads = [{"id": "1", "ad_creative_bodies": ["Free shipping today"]}, {"id": "2", "ad_creative_bodies": ["New arrival"]}]
+        >>> [ad["id"] for ad in filter_ads_by_keyword(ads, "free")]
+        ['1']
+    """
+    needle = (keyword or "").lower()
+    if not needle:
+        return []
+    matches = []
+    for ad in ads:
+        parts = []
+        for field in ("ad_creative_bodies", "ad_creative_link_titles"):
+            value = ad.get(field) or []
+            if isinstance(value, str):
+                parts.append(value)
+            else:
+                parts.extend(str(item) for item in value if item)
+        if needle in " ".join(parts).lower():
+            matches.append(ad)
+    return matches
+
+
 def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
     """One-call report: totals, top advertisers, longest-running, keywords.
 
