@@ -20,6 +20,7 @@ from adsspy import (
     ads_by_status,
     ads_by_weekday,
     build_url,
+    filter_ads_by_advertiser,
     filter_ads_by_keyword,
     keyword_trends,
     load_ads,
@@ -631,6 +632,30 @@ def test_filter_ads_by_keyword_no_matches_and_empty_keyword():
     assert filter_ads_by_keyword(ads, "zzzznotpresent") == []
     assert filter_ads_by_keyword(ads, "") == []
     assert filter_ads_by_keyword([], "headphones") == []
+
+
+def test_filter_ads_by_advertiser_exact_match_preserves_order_and_identity():
+    first = {"id": "1", "page_name": "Demo Co"}
+    second = {"id": "2", "page_name": "  DEMO CO "}
+    ads = [first, {"page_name": "Demo Company"}, {}, second]
+    original = json.dumps(ads)
+    filtered = filter_ads_by_advertiser(ads, " demo co ")
+    assert filtered == [first, second]
+    assert filtered[0] is first and filtered[1] is second
+    assert json.dumps(ads) == original
+
+
+def test_filter_ads_by_advertiser_handles_unicode_case():
+    ad = {"page_name": "Straße"}
+    assert filter_ads_by_advertiser([ad], "STRASSE") == [ad]
+
+
+def test_filter_ads_by_advertiser_missing_empty_and_no_matches():
+    ads = [{}, {"page_name": None}, {"page_name": ""}, {"page_name": " "},
+           {"page_name": 123}, {"page_name": "Other"}]
+    assert filter_ads_by_advertiser(ads, "Demo") == []
+    assert filter_ads_by_advertiser(ads, " ") == []
+    assert filter_ads_by_advertiser([], "Demo") == []
 
 
 if __name__ == "__main__":
