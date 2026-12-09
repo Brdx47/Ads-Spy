@@ -3,6 +3,7 @@
 import re
 from collections import Counter
 from datetime import date
+from statistics import median
 from typing import Any, Optional
 
 Ad = dict[str, Any]
@@ -37,6 +38,39 @@ def ad_duration_days(ad: Ad, today: Optional[date] = None) -> Optional[int]:
         return None
     end = _parse_date(ad.get("ad_delivery_stop_time")) or (today or date.today())
     return max(0, (end - start).days)
+
+
+def average_ad_duration(ads: list[Ad], today: Optional[date] = None) -> float:
+    """Mean ad duration in days, rounded to 1 decimal (0.0 for no ads).
+
+    Example:
+        >>> ads = [{"ad_delivery_start_time": "2026-11-20", "ad_delivery_stop_time": "2026-11-30"}, {"ad_delivery_start_time": "2026-11-25"}]
+        >>> average_ad_duration(ads, today=date(2026, 11, 30))
+        7.5
+    """
+    durations = [d for d in (ad_duration_days(ad, today=today) for ad in ads) if d is not None]
+    if not durations:
+        return 0.0
+    return round(sum(durations) / len(durations), 1)
+def median_ad_duration(ads: list[Ad], today: Optional[date] = None) -> float:
+    """Median known ad duration in days (0.0 when no duration is available).
+
+    Ads without a valid delivery start date are ignored.
+
+    Example:
+        >>> median_ad_duration([
+        ...     {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-03"},
+        ...     {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-11"},
+        ...     {"ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        ... ], today=date(2026, 11, 30))
+        4.0
+    """
+    durations = []
+    for ad in ads:
+        duration = ad_duration_days(ad, today=today)
+        if duration is not None:
+            durations.append(duration)
+    return float(median(durations)) if durations else 0.0
 
 
 def ads_by_age(ads: list[Ad], today: Optional[date] = None) -> dict[str, int]:
@@ -97,6 +131,27 @@ def ads_by_month(ads: list[Ad]) -> list[dict[str, Any]]:
             counts[f"{started.year:04d}-{started.month:02d}"] += 1
     return [{"month": month, "ads": counts[month]}
             for month in sorted(counts, reverse=True)]
+
+
+WEEKDAYS = (
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+)
+
+
+def ads_by_weekday(ads: list[Ad]) -> list[dict[str, Any]]:
+    """Ads counted per delivery-start weekday, Monday first.
+
+    Example:
+        >>> ads_by_weekday([{"ad_delivery_start_time": "2026-11-30"}])[0]
+        {'weekday': 'Monday', 'ads': 1}
+    """
+    counts = [0] * 7
+    for ad in ads:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        if started is not None:
+            counts[started.weekday()] += 1
+    return [{"weekday": name, "ads": counts[idx]}
+            for idx, name in enumerate(WEEKDAYS)]
 
 
 def is_active(ad: Ad) -> bool:
@@ -169,6 +224,31 @@ def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
                 counter[word] += 1
     return [{"keyword": word, "count": count}
             for word, count in counter.most_common(n)]
+
+
+def filter_ads_by_keyword(ads: list[Ad], keyword: str) -> list[Ad]:
+    """Ads whose creative text contains keyword (case-insensitive).
+
+    Example:
+        >>> ads = [{"id": "1", "ad_creative_bodies": ["Free shipping today"]}, {"id": "2", "ad_creative_bodies": ["New arrival"]}]
+        >>> [ad["id"] for ad in filter_ads_by_keyword(ads, "free")]
+        ['1']
+    """
+    needle = (keyword or "").lower()
+    if not needle:
+        return []
+    matches = []
+    for ad in ads:
+        parts = []
+        for field in ("ad_creative_bodies", "ad_creative_link_titles"):
+            value = ad.get(field) or []
+            if isinstance(value, str):
+                parts.append(value)
+            else:
+                parts.extend(str(item) for item in value if item)
+        if needle in " ".join(parts).lower():
+            matches.append(ad)
+    return matches
 
 
 def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
