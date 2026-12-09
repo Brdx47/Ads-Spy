@@ -93,6 +93,7 @@ All public symbols are exported from `adsspy`:
 - `top_advertisers`: Rank advertiser pages by number of collected ads.
 - `longest_running`: Rank ads by days running, longest first.
 - `keyword_trends`: Count the most common meaningful words across ad copy.
+- `filter_ads_by_keyword`: Keep only ads whose creative text mentions a keyword (case-insensitive).
 - `ad_duration_days`: Calculate how many days an ad ran (or `None` if unknown).
 - `ads_by_age`: Group ads into age buckets from their delivery start date.
 - `ads_by_platform`: Count ads per publisher platform, most common first.
