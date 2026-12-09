@@ -121,6 +121,27 @@ def ads_by_month(ads: list[Ad]) -> list[dict[str, Any]]:
             for month in sorted(counts, reverse=True)]
 
 
+WEEKDAYS = (
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+)
+
+
+def ads_by_weekday(ads: list[Ad]) -> list[dict[str, Any]]:
+    """Ads counted per delivery-start weekday, Monday first.
+
+    Example:
+        >>> ads_by_weekday([{"ad_delivery_start_time": "2026-11-30"}])[0]
+        {'weekday': 'Monday', 'ads': 1}
+    """
+    counts = [0] * 7
+    for ad in ads:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        if started is not None:
+            counts[started.weekday()] += 1
+    return [{"weekday": name, "ads": counts[idx]}
+            for idx, name in enumerate(WEEKDAYS)]
+
+
 def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
