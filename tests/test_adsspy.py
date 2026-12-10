@@ -16,13 +16,17 @@ import adsspy
 from adsspy import (
     AdLibraryClient,
     AdsSpyError,
+    active_ads,
     ads_by_age,
     ads_by_month,
     ads_by_platform,
+    ads_started_between,
     ads_by_status,
+    advertiser_ad_count,
     average_ad_duration,
     ads_by_weekday,
     build_url,
+    ended_ads,
     filter_ads_by_advertiser,
     filter_ads_by_keyword,
     keyword_trends,
@@ -48,6 +52,7 @@ FOOD_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "food_ads
 FITNESS_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "fitness_ads.json")
 BEAUTY_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "beauty_ads.json")
 EDUCATION_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "education_ads.json")
+REAL_ESTATE_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "real_estate_ads.json")
 
 
 def sample_ads():
@@ -362,6 +367,15 @@ def test_education_sample_uses_the_same_fields_as_the_general_sample():
     assert len(ads) == 10
     assert all(ad.get("id") and ad.get("page_name") for ad in ads)
     for ad in ads:
+      assert set(ad) == reference_fields, ad["id"]
+    
+    
+def test_real_estate_sample_uses_the_same_fields_as_the_general_sample():
+    ads = load_ads(REAL_ESTATE_SAMPLE)
+    reference_fields = set(load_ads(SAMPLE)[0])
+    assert len(ads) == 9
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+    for ad in ads:
         assert set(ad) == reference_fields, ad["id"]
 
 
@@ -372,6 +386,17 @@ def test_education_sample_summarizes_without_errors():
     assert report["advertisers"] == 3
     assert {item["page_name"] for item in report["top_advertisers"]} == {
         "SkillForge Academy", "LinguaSpark App", "BrightPath Tutoring"
+    }
+    assert report["longest_running"] and report["keyword_trends"]
+
+    
+ def test_real_estate_sample_summarizes_without_errors():
+    report = summarize(load_ads(REAL_ESTATE_SAMPLE), today=TODAY)
+    assert report["total_ads"] == 9
+    assert report["active_ads"] == 7 and report["ended_ads"] == 2
+    assert report["advertisers"] == 3
+    assert {item["page_name"] for item in report["top_advertisers"]} == {
+        "Crestline Estates", "HarborKey Rentals", "Alderwood Developments"
     }
     assert report["longest_running"] and report["keyword_trends"]
 
@@ -566,6 +591,45 @@ def test_ads_by_status_missing_stop_date_is_active():
     ended = {"id": "finished", "ad_delivery_stop_time": "2026-11-15"}
     groups = ads_by_status([active, ended])
     assert groups == {"active": [active], "ended": [ended]}
+
+
+def test_active_ads_and_ended_ads_split_mixed_list():
+    first_active = {"id": "a1"}
+    first_ended = {"id": "e1", "ad_delivery_stop_time": "2026-10-10"}
+    second_active = {"id": "a2", "ad_delivery_stop_time": None}
+    third_active = {"id": "a3", "ad_delivery_stop_time": ""}
+    second_ended = {"id": "e2", "ad_delivery_stop_time": "2026-11-15"}
+    ads = [first_active, first_ended, second_active, third_active, second_ended]
+    original = json.dumps(ads)
+
+    active = active_ads(ads)
+    ended = ended_ads(ads)
+
+    assert active == [first_active, second_active, third_active]
+    assert ended == [first_ended, second_ended]
+    assert active[0] is first_active and active[1] is second_active and active[2] is third_active
+    assert ended[0] is first_ended and ended[1] is second_ended
+    assert len(active) + len(ended) == len(ads)
+    assert {id(ad) for ad in active}.isdisjoint({id(ad) for ad in ended})
+    assert {id(ad) for ad in active} | {id(ad) for ad in ended} == {id(ad) for ad in ads}
+    assert json.dumps(ads) == original
+
+
+def test_active_ads_and_ended_ads_sample_data_partition():
+    ads = sample_ads()
+    active = active_ads(ads)
+    ended = ended_ads(ads)
+    assert len(active) == 8
+    assert len(ended) == 2
+    assert len(active) + len(ended) == len(ads)
+    assert {id(ad) for ad in active}.isdisjoint({id(ad) for ad in ended})
+    assert {id(ad) for ad in active} | {id(ad) for ad in ended} == {id(ad) for ad in ads}
+    assert {"active": active, "ended": ended} == ads_by_status(ads)
+
+
+def test_active_ads_and_ended_ads_empty():
+    assert active_ads([]) == []
+    assert ended_ads([]) == []
 
 
 def test_save_ads_csv_round_trip():
@@ -767,6 +831,23 @@ def test_filter_ads_by_advertiser_missing_empty_and_no_matches():
     assert filter_ads_by_advertiser([], "Demo") == []
 
 
+def test_advertiser_ad_count_known_and_case_whitespace_insensitive():
+    ads = sample_ads()
+    assert advertiser_ad_count(ads, "SoundWave Audio") == 4
+    assert advertiser_ad_count(ads, "  soundwave audio ") == 4
+    assert advertiser_ad_count(ads, "PULSEGEAR") == 3
+    assert advertiser_ad_count([{"page_name": "Straße"}, {"page_name": "Straße"}], "STRASSE") == 2
+
+
+def test_advertiser_ad_count_unknown_missing_and_empty():
+    ads = [{}, {"page_name": None}, {"page_name": ""}, {"page_name": 123},
+           {"page_name": "Demo Co"}, {"page_name": "Demo Company"}]
+    assert advertiser_ad_count(ads, "Unknown Brand") == 0
+    assert advertiser_ad_count(ads, "Demo") == 0
+    assert advertiser_ad_count(ads, " ") == 0
+    assert advertiser_ad_count([], "SoundWave Audio") == 0
+
+
 def test_newest_ads_orders_dates_and_keeps_unknown_last():
     ads = [
         {"id": "missing"},
@@ -794,9 +875,50 @@ def test_newest_ads_limits_results():
     assert newest_ads([]) == []
 
 
+def test_ads_started_between_inclusive_boundaries_and_order():
+    before = {"id": "before", "ad_delivery_start_time": "2026-05-31"}
+    on_start = {"id": "on-start", "ad_delivery_start_time": "2026-06-01"}
+    inside = {"id": "inside", "ad_delivery_start_time": "2026-07-15"}
+    inside_iso = {"id": "inside-iso", "ad_delivery_start_time": "2026-08-10T14:30:00Z"}
+    on_end = {"id": "on-end", "ad_delivery_start_time": "2026-09-30"}
+    after = {"id": "after", "ad_delivery_start_time": "2026-10-01"}
+
+    ads = [before, on_start, inside, inside_iso, on_end, after]
+    original = json.dumps(ads)
+    result = ads_started_between(ads, "2026-06-01", "2026-09-30")
+    assert [ad["id"] for ad in result] == ["on-start", "inside", "inside-iso", "on-end"]
+    assert result[0] is on_start and result[-1] is on_end
+    assert json.dumps(ads) == original
+
+
+def test_ads_started_between_skips_missing_and_unparsable_dates():
+    ads = [
+        {"id": "missing"},
+        {"id": "none", "ad_delivery_start_time": None},
+        {"id": "empty", "ad_delivery_start_time": ""},
+        {"id": "bad", "ad_delivery_start_time": "not-a-date"},
+        {"id": "valid", "ad_delivery_start_time": "2026-06-15"},
+    ]
+    assert [ad["id"] for ad in ads_started_between(ads, "2026-06-01", "2026-06-30")] == ["valid"]
+
+
+def test_ads_started_between_empty_and_invalid_bounds():
+    assert ads_started_between([], "2026-06-01", "2026-06-30") == []
+    ads = [{"id": "1", "ad_delivery_start_time": "2026-06-15"}]
+    assert ads_started_between(ads, "2026-07-01", "2026-06-01") == []
+    for bad_start, bad_end in [("", "2026-06-30"), ("2026-06-01", "invalid"), (None, "2026-06-30")]:
+        try:
+            ads_started_between(ads, bad_start, bad_end)
+            raise AssertionError("expected ValueError")
+        except ValueError:
+            pass
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
         t()
         print(f"PASS {t.__name__}")
     print(f"\n{len(tests)} tests passed.")
+
+    

@@ -158,11 +158,21 @@ def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
 
+def active_ads(ads: list[Ad]) -> list[Ad]:
+    """Ads still running (no delivery stop date), preserving their input order."""
+    return [ad for ad in ads if is_active(ad)]
+
+
+def ended_ads(ads: list[Ad]) -> list[Ad]:
+    """Ads that have finished running, preserving their input order."""
+    return [ad for ad in ads if not is_active(ad)]
+
+
 def ads_by_status(ads: list[Ad]) -> dict[str, list[Ad]]:
     """Split ads into active and ended groups, preserving their input order."""
     return {
-        "active": [ad for ad in ads if is_active(ad)],
-        "ended": [ad for ad in ads if not is_active(ad)],
+        "active": active_ads(ads),
+        "ended": ended_ads(ads),
     }
 
 
@@ -170,10 +180,9 @@ def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
     """Pages ranked by number of ads collected.
 
     Example:
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
+        >>> ads = [{"page_name": "Acme"}, {"page_name": "Beta"}, {"page_name": "Acme"}]
         >>> top_advertisers(ads, n=2)
-        [{'page_name': 'SoundWave Audio', 'ads': 4}, {'page_name': 'PulseGear', 'ads': 3}]
+        [{'page_name': 'Acme', 'ads': 2}, {'page_name': 'Beta', 'ads': 1}]
     """
     counts = Counter(ad.get("page_name", "Unknown") for ad in ads)
     return [{"page_name": name, "ads": count}
@@ -207,16 +216,29 @@ def filter_ads_by_advertiser(ads: list[Ad], page_name: str) -> list[Ad]:
     ]
 
 
+def advertiser_ad_count(ads: list[Ad], page_name: str) -> int:
+    """How many ads in the collection belong to one advertiser.
+
+    Example:
+        >>> from adsspy import load_ads
+        >>> advertiser_ad_count(load_ads("samples/ads.json"), "SoundWave Audio")
+        4
+    """
+    return len(filter_ads_by_advertiser(ads, page_name))
+
+
 def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) -> list[dict[str, Any]]:
     """Ads ranked by days running — long-running usually means profitable.
 
     Example:
         >>> from datetime import date
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
+        >>> ads = [
+        ...     {"id": "1", "page_name": "Acme", "ad_delivery_start_time": "2026-11-20"},
+        ...     {"id": "2", "page_name": "Beta", "ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        ... ]
         >>> top = longest_running(ads, today=date(2026, 11, 30), n=1)[0]
         >>> top["id"], top["page_name"], top["days_running"], top["active"]
-        ('ad-007', 'AriaSound', 194, True)
+        ('1', 'Acme', 10, True)
     """
     ranked = []
     for ad in ads:
@@ -245,14 +267,33 @@ def newest_ads(ads: list[Ad], n: int = 10) -> list[Ad]:
     return sorted(ads, key=start_key, reverse=True)[:n]
 
 
+def ads_started_between(ads: list[Ad], start: str, end: str) -> list[Ad]:
+    """Ads whose delivery start date falls between start and end (inclusive).
+
+    Example:
+        >>> ads = [{"id": "1", "ad_delivery_start_time": "2026-06-15"}, {"id": "2", "ad_delivery_start_time": "2026-10-01"}]
+        >>> [ad["id"] for ad in ads_started_between(ads, "2026-06-01", "2026-06-30")]
+        ['1']
+    """
+    start_date = _parse_date(start)
+    end_date = _parse_date(end)
+    if start_date is None or end_date is None:
+        raise ValueError("start and end must be valid YYYY-MM-DD dates")
+    matches: list[Ad] = []
+    for ad in ads:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        if started is not None and start_date <= started <= end_date:
+            matches.append(ad)
+    return matches
+
+
 def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
     """Most common meaningful words across all ad copy.
 
     Example:
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
-        >>> keyword_trends(ads, n=3)
-        [{'keyword': 'headphones', 'count': 7}, {'keyword': 'sound', 'count': 5}, {'keyword': 'wireless', 'count': 4}]
+        >>> ads = [{"ad_creative_bodies": ["Wireless headphones on sale"]}, {"ad_creative_bodies": ["Wireless earbuds"]}]
+        >>> keyword_trends(ads, n=2)
+        [{'keyword': 'wireless', 'count': 2}, {'keyword': 'headphones', 'count': 1}]
     """
     counter = Counter()
     for ad in ads:
@@ -295,11 +336,13 @@ def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
 
     Example:
         >>> from datetime import date
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
+        >>> ads = [
+        ...     {"id": "1", "page_name": "Acme", "ad_delivery_start_time": "2026-11-20", "ad_creative_bodies": ["Wireless headphones"]},
+        ...     {"id": "2", "page_name": "Beta", "ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        ... ]
         >>> report = summarize(ads, today=date(2026, 11, 30))
         >>> report["total_ads"], report["active_ads"], report["ended_ads"], report["advertisers"]
-        (10, 8, 2, 3)
+        (2, 1, 1, 2)
     """
     active = [ad for ad in ads if is_active(ad)]
     return {

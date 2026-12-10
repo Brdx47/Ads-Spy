@@ -93,6 +93,7 @@ All public symbols are exported from `adsspy`:
 - `top_advertisers`: Rank advertiser pages by number of collected ads.
 - `unique_advertisers(ads)`: List distinct non-empty advertiser names, sorted ignoring case. Case variants collapse to the first spelling seen; missing or non-string names are skipped.
 - `filter_ads_by_advertiser(ads, page_name)`: Keep ads from one page, matching exactly regardless of case and surrounding whitespace. The original order is preserved; blank or missing names are ignored.
+- `advertiser_ad_count(ads, page_name)`: Count how many ads belong to one page, matching exactly regardless of case and surrounding whitespace (`0` if absent).
 - `longest_running`: Rank ads by days running, longest first.
 - `newest_ads(ads, n=10)`: Return the newest ads by delivery start date, with missing or invalid dates last. The input list is unchanged.
 - `keyword_trends`: Count the most common meaningful words across ad copy.
@@ -102,6 +103,8 @@ All public symbols are exported from `adsspy`:
 - `ads_by_age`: Group ads into age buckets from their delivery start date.
 - `ads_by_platform`: Count ads per publisher platform, most common first.
 - `ads_by_status`: Split ads into `active` and `ended` groups.
+- `active_ads(ads)`: Return ads still running (no delivery stop time), preserving input order.
+- `ended_ads(ads)`: Return ads that have finished running, preserving input order.
 - `ads_by_weekday`: Count ads per delivery-start weekday, Monday first.
 - `is_active`: Return `True` if an ad has no delivery stop time.
 - `save_ads`: Save collected ads to a JSON file.
