@@ -390,7 +390,7 @@ def test_education_sample_summarizes_without_errors():
     assert report["longest_running"] and report["keyword_trends"]
 
     
- def test_real_estate_sample_summarizes_without_errors():
+def test_real_estate_sample_summarizes_without_errors():
     report = summarize(load_ads(REAL_ESTATE_SAMPLE), today=TODAY)
     assert report["total_ads"] == 9
     assert report["active_ads"] == 7 and report["ended_ads"] == 2
