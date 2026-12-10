@@ -180,10 +180,9 @@ def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
     """Pages ranked by number of ads collected.
 
     Example:
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
+        >>> ads = [{"page_name": "Acme"}, {"page_name": "Beta"}, {"page_name": "Acme"}]
         >>> top_advertisers(ads, n=2)
-        [{'page_name': 'SoundWave Audio', 'ads': 4}, {'page_name': 'PulseGear', 'ads': 3}]
+        [{'page_name': 'Acme', 'ads': 2}, {'page_name': 'Beta', 'ads': 1}]
     """
     counts = Counter(ad.get("page_name", "Unknown") for ad in ads)
     return [{"page_name": name, "ads": count}
@@ -292,10 +291,9 @@ def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
     """Most common meaningful words across all ad copy.
 
     Example:
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
-        >>> keyword_trends(ads, n=3)
-        [{'keyword': 'headphones', 'count': 7}, {'keyword': 'sound', 'count': 5}, {'keyword': 'wireless', 'count': 4}]
+        >>> ads = [{"ad_creative_bodies": ["Wireless headphones on sale"]}, {"ad_creative_bodies": ["Wireless earbuds"]}]
+        >>> keyword_trends(ads, n=2)
+        [{'keyword': 'wireless', 'count': 2}, {'keyword': 'headphones', 'count': 1}]
     """
     counter = Counter()
     for ad in ads:
