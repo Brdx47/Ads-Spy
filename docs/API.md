@@ -90,6 +90,30 @@ print(len(groups["active"]), len(groups["ended"]))
 # 8 2
 ```
 
+### `active_ads(ads)`
+
+Returns a list of ads that are still running according to `is_active()` (missing or empty `ad_delivery_stop_time`), preserving the input order and returning the original ad dicts.
+
+```python
+from adsspy import active_ads, load_ads
+
+running = active_ads(load_ads("samples/ads.json"))
+print(len(running))
+# 8
+```
+
+### `ended_ads(ads)`
+
+Returns a list of ads that have finished running (non-empty `ad_delivery_stop_time`), preserving the input order and returning the original ad dicts.
+
+```python
+from adsspy import ended_ads, load_ads
+
+finished = ended_ads(load_ads("samples/ads.json"))
+print(len(finished))
+# 2
+```
+
 ### `top_advertisers(ads, n=10)`
 
 Ranks advertiser pages by the number of ads they have in the dataset, most common first. Takes `ads` (a list of ad dicts) and `n` (maximum number of advertisers to return, default `10`). Returns a list of dicts shaped like `{"page_name": ..., "ads": ...}`.

@@ -158,11 +158,21 @@ def is_active(ad: Ad) -> bool:
     return not ad.get("ad_delivery_stop_time")
 
 
+def active_ads(ads: list[Ad]) -> list[Ad]:
+    """Ads still running (no delivery stop date), preserving their input order."""
+    return [ad for ad in ads if is_active(ad)]
+
+
+def ended_ads(ads: list[Ad]) -> list[Ad]:
+    """Ads that have finished running, preserving their input order."""
+    return [ad for ad in ads if not is_active(ad)]
+
+
 def ads_by_status(ads: list[Ad]) -> dict[str, list[Ad]]:
     """Split ads into active and ended groups, preserving their input order."""
     return {
-        "active": [ad for ad in ads if is_active(ad)],
-        "ended": [ad for ad in ads if not is_active(ad)],
+        "active": active_ads(ads),
+        "ended": ended_ads(ads),
     }
 
 

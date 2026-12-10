@@ -1,6 +1,7 @@
 """AdsSpy — see what ads your competitors run on Meta (official Ad Library API)."""
 
 from .analyzer import (
+    active_ads,
     ad_duration_days,
     ads_by_age,
     ads_by_month,
@@ -8,6 +9,7 @@ from .analyzer import (
     ads_started_between,
     ads_by_status,
     average_ad_duration,
+    ended_ads,
     filter_ads_by_keyword,
     ads_by_weekday,
     filter_ads_by_advertiser,
@@ -45,6 +47,8 @@ __all__ = [
     "ads_by_platform",
     "ads_started_between",
     "ads_by_status",
+    "active_ads",
+    "ended_ads",
     "ads_by_weekday",
     "filter_ads_by_advertiser",
     "is_active",
