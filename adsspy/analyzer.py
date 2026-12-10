@@ -207,6 +207,17 @@ def filter_ads_by_advertiser(ads: list[Ad], page_name: str) -> list[Ad]:
     ]
 
 
+def advertiser_ad_count(ads: list[Ad], page_name: str) -> int:
+    """How many ads in the collection belong to one advertiser.
+
+    Example:
+        >>> from adsspy import load_ads
+        >>> advertiser_ad_count(load_ads("samples/ads.json"), "SoundWave Audio")
+        4
+    """
+    return len(filter_ads_by_advertiser(ads, page_name))
+
+
 def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) -> list[dict[str, Any]]:
     """Ads ranked by days running — long-running usually means profitable.
 
