@@ -1,0 +1,176 @@
+[
+  {
+    "id": "edu-001",
+    "page_id": "401",
+    "page_name": "SkillForge Academy",
+    "ad_creative_bodies": [
+      "Master Python and data analysis in 8 weeks with hands-on projects and live mentor feedback. Enroll now for the winter cohort."
+    ],
+    "ad_creative_link_titles": [
+      "Python & Data Bootcamp"
+    ],
+    "ad_delivery_start_time": "2026-08-10",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-001",
+    "publisher_platforms": [
+      "facebook",
+      "instagram"
+    ]
+  },
+  {
+    "id": "edu-002",
+    "page_id": "401",
+    "page_name": "SkillForge Academy",
+    "ad_creative_bodies": [
+      "Build a job-ready UX design portfolio from scratch. Weekly design critiques, real client briefs, and lifetime course access."
+    ],
+    "ad_creative_link_titles": [
+      "UX Design Certificate"
+    ],
+    "ad_delivery_start_time": "2026-10-05",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-002",
+    "publisher_platforms": [
+      "instagram"
+    ]
+  },
+  {
+    "id": "edu-003",
+    "page_id": "401",
+    "page_name": "SkillForge Academy",
+    "ad_creative_bodies": [
+      "Early-bird tuition discount: save 30 percent on our full-stack web development track before Sunday midnight."
+    ],
+    "ad_creative_link_titles": [
+      "Web Dev Cohort Sale"
+    ],
+    "ad_delivery_start_time": "2026-09-01",
+    "ad_delivery_stop_time": "2026-09-20",
+    "ad_snapshot_url": "https://example.com/ads/edu-003",
+    "publisher_platforms": [
+      "facebook"
+    ]
+  },
+  {
+    "id": "edu-004",
+    "page_id": "401",
+    "page_name": "SkillForge Academy",
+    "ad_creative_bodies": [
+      "Level up your SQL and dashboarding skills in 15 minutes a day. Interactive lessons built for busy professionals."
+    ],
+    "ad_creative_link_titles": [
+      "SQL for Analysts"
+    ],
+    "ad_delivery_start_time": "2026-11-12",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-004",
+    "publisher_platforms": [
+      "facebook",
+      "instagram"
+    ]
+  },
+  {
+    "id": "edu-005",
+    "page_id": "402",
+    "page_name": "LinguaSpark App",
+    "ad_creative_bodies": [
+      "Speak Spanish with confidence in 10 minutes a day. Bite-sized audio lessons and smart pronunciation feedback on your phone."
+    ],
+    "ad_creative_link_titles": [
+      "Learn Spanish Fast"
+    ],
+    "ad_delivery_start_time": "2026-07-15",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-005",
+    "publisher_platforms": [
+      "instagram"
+    ]
+  },
+  {
+    "id": "edu-006",
+    "page_id": "402",
+    "page_name": "LinguaSpark App",
+    "ad_creative_bodies": [
+      "Planning a trip to Tokyo? Pick up essential Japanese phrases and kanji recognition before you board with our 30-day travel sprint."
+    ],
+    "ad_creative_link_titles": [
+      "Japanese Travel Course"
+    ],
+    "ad_delivery_start_time": "2026-06-10",
+    "ad_delivery_stop_time": "2026-07-25",
+    "ad_snapshot_url": "https://example.com/ads/edu-006",
+    "publisher_platforms": [
+      "facebook"
+    ]
+  },
+  {
+    "id": "edu-007",
+    "page_id": "402",
+    "page_name": "LinguaSpark App",
+    "ad_creative_bodies": [
+      "Practice real-world French conversations with AI speaking partners anytime. Start your 7-day free trial today."
+    ],
+    "ad_creative_link_titles": [
+      "Try LinguaSpark Free"
+    ],
+    "ad_delivery_start_time": "2026-10-20",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-007",
+    "publisher_platforms": [
+      "facebook",
+      "instagram"
+    ]
+  },
+  {
+    "id": "edu-008",
+    "page_id": "403",
+    "page_name": "BrightPath Tutoring",
+    "ad_creative_bodies": [
+      "One-on-one online math tutoring tailored to your student's pace. Certified teachers, flexible scheduling, and weekly progress reports."
+    ],
+    "ad_creative_link_titles": [
+      "1-on-1 Math Tutoring"
+    ],
+    "ad_delivery_start_time": "2026-08-25",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-008",
+    "publisher_platforms": [
+      "facebook"
+    ]
+  },
+  {
+    "id": "edu-009",
+    "page_id": "403",
+    "page_name": "BrightPath Tutoring",
+    "ad_creative_bodies": [
+      "Boost SAT and ACT scores with targeted practice tests and live strategy sessions. Book a diagnostic assessment this week."
+    ],
+    "ad_creative_link_titles": [
+      "SAT & ACT Prep"
+    ],
+    "ad_delivery_start_time": "2026-09-15",
+    "ad_delivery_stop_time": "2026-11-01",
+    "ad_snapshot_url": "https://example.com/ads/edu-009",
+    "publisher_platforms": [
+      "facebook",
+      "instagram"
+    ]
+  },
+  {
+    "id": "edu-010",
+    "page_id": "403",
+    "page_name": "BrightPath Tutoring",
+    "ad_creative_bodies": [
+      "Build stronger reading and essay writing habits before finals. Personalized coaching for middle and high school students."
+    ],
+    "ad_creative_link_titles": [
+      "Writing & Reading Help"
+    ],
+    "ad_delivery_start_time": "2026-11-05",
+    "ad_delivery_stop_time": null,
+    "ad_snapshot_url": "https://example.com/ads/edu-010",
+    "publisher_platforms": [
+      "instagram"
+    ]
+  }
+]

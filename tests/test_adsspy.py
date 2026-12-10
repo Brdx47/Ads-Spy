@@ -51,6 +51,7 @@ TRAVEL_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "travel
 FOOD_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "food_ads.json")
 FITNESS_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "fitness_ads.json")
 BEAUTY_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "beauty_ads.json")
+EDUCATION_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "education_ads.json")
 REAL_ESTATE_SAMPLE = os.path.join(os.path.dirname(__file__), "..", "samples", "real_estate_ads.json")
 
 
@@ -360,6 +361,15 @@ def test_beauty_sample_summarizes_without_errors():
     assert report["longest_running"] and report["keyword_trends"]
 
 
+def test_education_sample_uses_the_same_fields_as_the_general_sample():
+    ads = load_ads(EDUCATION_SAMPLE)
+    reference_fields = set(load_ads(SAMPLE)[0])
+    assert len(ads) == 10
+    assert all(ad.get("id") and ad.get("page_name") for ad in ads)
+    for ad in ads:
+      assert set(ad) == reference_fields, ad["id"]
+    
+    
 def test_real_estate_sample_uses_the_same_fields_as_the_general_sample():
     ads = load_ads(REAL_ESTATE_SAMPLE)
     reference_fields = set(load_ads(SAMPLE)[0])
@@ -369,6 +379,17 @@ def test_real_estate_sample_uses_the_same_fields_as_the_general_sample():
         assert set(ad) == reference_fields, ad["id"]
 
 
+def test_education_sample_summarizes_without_errors():
+    report = summarize(load_ads(EDUCATION_SAMPLE), today=TODAY)
+    assert report["total_ads"] == 10
+    assert report["active_ads"] == 7 and report["ended_ads"] == 3
+    assert report["advertisers"] == 3
+    assert {item["page_name"] for item in report["top_advertisers"]} == {
+        "SkillForge Academy", "LinguaSpark App", "BrightPath Tutoring"
+    }
+    assert report["longest_running"] and report["keyword_trends"]
+
+    
 def test_real_estate_sample_summarizes_without_errors():
     report = summarize(load_ads(REAL_ESTATE_SAMPLE), today=TODAY)
     assert report["total_ads"] == 9
@@ -899,3 +920,5 @@ if __name__ == "__main__":
         t()
         print(f"PASS {t.__name__}")
     print(f"\n{len(tests)} tests passed.")
+
+    
