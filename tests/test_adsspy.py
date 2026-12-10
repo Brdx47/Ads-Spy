@@ -16,6 +16,7 @@ import adsspy
 from adsspy import (
     AdLibraryClient,
     AdsSpyError,
+    active_ads,
     ads_by_age,
     ads_by_month,
     ads_by_platform,
@@ -23,6 +24,7 @@ from adsspy import (
     average_ad_duration,
     ads_by_weekday,
     build_url,
+    ended_ads,
     filter_ads_by_advertiser,
     filter_ads_by_keyword,
     keyword_trends,
@@ -545,6 +547,45 @@ def test_ads_by_status_missing_stop_date_is_active():
     ended = {"id": "finished", "ad_delivery_stop_time": "2026-11-15"}
     groups = ads_by_status([active, ended])
     assert groups == {"active": [active], "ended": [ended]}
+
+
+def test_active_ads_and_ended_ads_split_mixed_list():
+    first_active = {"id": "a1"}
+    first_ended = {"id": "e1", "ad_delivery_stop_time": "2026-10-10"}
+    second_active = {"id": "a2", "ad_delivery_stop_time": None}
+    third_active = {"id": "a3", "ad_delivery_stop_time": ""}
+    second_ended = {"id": "e2", "ad_delivery_stop_time": "2026-11-15"}
+    ads = [first_active, first_ended, second_active, third_active, second_ended]
+    original = json.dumps(ads)
+
+    active = active_ads(ads)
+    ended = ended_ads(ads)
+
+    assert active == [first_active, second_active, third_active]
+    assert ended == [first_ended, second_ended]
+    assert active[0] is first_active and active[1] is second_active and active[2] is third_active
+    assert ended[0] is first_ended and ended[1] is second_ended
+    assert len(active) + len(ended) == len(ads)
+    assert {id(ad) for ad in active}.isdisjoint({id(ad) for ad in ended})
+    assert {id(ad) for ad in active} | {id(ad) for ad in ended} == {id(ad) for ad in ads}
+    assert json.dumps(ads) == original
+
+
+def test_active_ads_and_ended_ads_sample_data_partition():
+    ads = sample_ads()
+    active = active_ads(ads)
+    ended = ended_ads(ads)
+    assert len(active) == 8
+    assert len(ended) == 2
+    assert len(active) + len(ended) == len(ads)
+    assert {id(ad) for ad in active}.isdisjoint({id(ad) for ad in ended})
+    assert {id(ad) for ad in active} | {id(ad) for ad in ended} == {id(ad) for ad in ads}
+    assert {"active": active, "ended": ended} == ads_by_status(ads)
+
+
+def test_active_ads_and_ended_ads_empty():
+    assert active_ads([]) == []
+    assert ended_ads([]) == []
 
 
 def test_save_ads_csv_round_trip():

@@ -102,6 +102,8 @@ All public symbols are exported from `adsspy`:
 - `ads_by_age`: Group ads into age buckets from their delivery start date.
 - `ads_by_platform`: Count ads per publisher platform, most common first.
 - `ads_by_status`: Split ads into `active` and `ended` groups.
+- `active_ads(ads)`: Return ads still running (no delivery stop time), preserving input order.
+- `ended_ads(ads)`: Return ads that have finished running, preserving input order.
 - `ads_by_weekday`: Count ads per delivery-start weekday, Monday first.
 - `is_active`: Return `True` if an ad has no delivery stop time.
 - `save_ads`: Save collected ads to a JSON file.
