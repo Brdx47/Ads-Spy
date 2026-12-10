@@ -192,3 +192,20 @@ with TemporaryDirectory() as directory:
     print(count)
 # 10
 ```
+
+### `save_summary_json(ads, path, today=None)`
+
+Writes the report from `summarize()` to `path` as formatted UTF-8 JSON so scripts and dashboards can load the same numbers. Takes `ads` (list of dicts), `path` (string or `pathlib.Path`), and an optional `today` `datetime.date`. Returns the summary `dict` that was written.
+
+```python
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from adsspy import load_ads, save_summary_json
+
+ads = load_ads("samples/ads.json")
+with TemporaryDirectory() as directory:
+    summary = save_summary_json(ads, Path(directory) / "summary.json", today=date(2026, 11, 30))
+    print(summary["total_ads"])
+# 10
+```

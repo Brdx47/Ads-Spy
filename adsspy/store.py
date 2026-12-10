@@ -3,6 +3,8 @@
 import csv
 import json
 
+from .analyzer import summarize
+
 CSV_COLUMNS = ("page_name", "ad_creation_time", "ad_delivery_stop_time", "ad_creative_bodies")
 
 
@@ -72,3 +74,22 @@ def save_ads_csv(ads, path):
         for ad in ads:
             writer.writerow(_csv_row(ad))
     return len(ads)
+
+def save_summary_json(ads, path, today=None):
+    """Write summarize(ads) to path as JSON; return the summary dict.
+
+    Example:
+        >>> from datetime import date
+        >>> from pathlib import Path
+        >>> from tempfile import TemporaryDirectory
+        >>> ad = {"page_name": "Demo", "ad_creative_bodies": ["Fresh coffee"]}
+        >>> with TemporaryDirectory() as directory:
+        ...     path = Path(directory) / "summary.json"
+        ...     summary = save_summary_json([ad], path, today=date(2026, 11, 30))
+        ...     summary["total_ads"]
+        1
+    """
+    summary = summarize(ads, today=today)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2, ensure_ascii=False)
+    return summary

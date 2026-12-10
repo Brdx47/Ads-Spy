@@ -32,6 +32,7 @@ from adsspy import (
     newest_ads,
     save_ads,
     save_ads_csv,
+    save_summary_json,
     summarize,
     report_to_markdown,
     top_advertisers,
@@ -579,6 +580,39 @@ def test_save_ads_csv_writes_header_for_empty_list_and_blank_for_missing_values(
     assert rows[1][1] == "" and rows[1][2] == ""
     assert rows[1][3].startswith("Silence the world")
 
+
+def test_save_summary_json_matches_summarize():
+    ads = [
+        {"id": "ad-1", "page_name": "Demo Co", "ad_delivery_start_time": "2026-11-01",
+         "ad_creative_bodies": ["Fresh coffee", "Free shipping"]},
+        {"id": "ad-2", "page_name": "Bean Lab", "ad_delivery_start_time": "2026-10-01",
+         "ad_delivery_stop_time": "2026-10-15", "ad_creative_bodies": ["Roasted daily"]},
+        {"id": "ad-3", "page_name": "Demo Co", "ad_delivery_start_time": "2026-11-20"},
+    ]
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "summary.json")
+        saved = save_summary_json(ads, path, today=TODAY)
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+    assert saved == summarize(ads, today=TODAY)
+    assert loaded == saved
+    assert loaded["total_ads"] == 3
+    assert loaded["active_ads"] == 2 and loaded["ended_ads"] == 1
+    assert loaded["advertisers"] == 2
+    assert loaded["top_advertisers"][0] == {"page_name": "Demo Co", "ads": 2}
+
+def test_save_summary_json_empty_collection_writes_valid_json():
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "summary.json")
+        saved = save_summary_json([], path, today=TODAY)
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+    assert saved == summarize([], today=TODAY)
+    assert loaded == saved
+    assert loaded["total_ads"] == 0
+    assert loaded["top_advertisers"] == []
+    assert loaded["longest_running"] == []
+    assert loaded["keyword_trends"] == []
 
 def test_client_follows_pagination_next_link():
     class FakeClient(AdLibraryClient):

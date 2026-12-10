@@ -106,6 +106,7 @@ All public symbols are exported from `adsspy`:
 - `is_active`: Return `True` if an ad has no delivery stop time.
 - `save_ads`: Save collected ads to a JSON file.
 - `save_ads_csv`: Export collected ads to a CSV file.
+- `save_summary_json(ads, path, today=None)`: Save the `summarize()` report as JSON and return it.
 - `load_ads`: Load previously saved ads from a JSON file.
 
 ## Business model (open-core)
