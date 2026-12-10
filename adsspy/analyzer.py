@@ -212,11 +212,13 @@ def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) ->
 
     Example:
         >>> from datetime import date
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
+        >>> ads = [
+        ...     {"id": "1", "page_name": "Acme", "ad_delivery_start_time": "2026-11-20"},
+        ...     {"id": "2", "page_name": "Beta", "ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        ... ]
         >>> top = longest_running(ads, today=date(2026, 11, 30), n=1)[0]
         >>> top["id"], top["page_name"], top["days_running"], top["active"]
-        ('ad-007', 'AriaSound', 194, True)
+        ('1', 'Acme', 10, True)
     """
     ranked = []
     for ad in ads:
@@ -295,11 +297,13 @@ def summarize(ads: list[Ad], today: Optional[date] = None) -> dict[str, Any]:
 
     Example:
         >>> from datetime import date
-        >>> from adsspy import load_ads
-        >>> ads = load_ads("samples/ads.json")
+        >>> ads = [
+        ...     {"id": "1", "page_name": "Acme", "ad_delivery_start_time": "2026-11-20", "ad_creative_bodies": ["Wireless headphones"]},
+        ...     {"id": "2", "page_name": "Beta", "ad_delivery_start_time": "2026-11-01", "ad_delivery_stop_time": "2026-11-05"},
+        ... ]
         >>> report = summarize(ads, today=date(2026, 11, 30))
         >>> report["total_ads"], report["active_ads"], report["ended_ads"], report["advertisers"]
-        (10, 8, 2, 3)
+        (2, 1, 1, 2)
     """
     active = [ad for ad in ads if is_active(ad)]
     return {
