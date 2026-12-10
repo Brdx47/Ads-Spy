@@ -245,6 +245,26 @@ def newest_ads(ads: list[Ad], n: int = 10) -> list[Ad]:
     return sorted(ads, key=start_key, reverse=True)[:n]
 
 
+def ads_started_between(ads: list[Ad], start: str, end: str) -> list[Ad]:
+    """Ads whose delivery start date falls between start and end (inclusive).
+
+    Example:
+        >>> ads = [{"id": "1", "ad_delivery_start_time": "2026-06-15"}, {"id": "2", "ad_delivery_start_time": "2026-10-01"}]
+        >>> [ad["id"] for ad in ads_started_between(ads, "2026-06-01", "2026-06-30")]
+        ['1']
+    """
+    start_date = _parse_date(start)
+    end_date = _parse_date(end)
+    if start_date is None or end_date is None:
+        raise ValueError("start and end must be valid YYYY-MM-DD dates")
+    matches: list[Ad] = []
+    for ad in ads:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        if started is not None and start_date <= started <= end_date:
+            matches.append(ad)
+    return matches
+
+
 def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
     """Most common meaningful words across all ad copy.
 

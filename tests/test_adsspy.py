@@ -19,6 +19,7 @@ from adsspy import (
     ads_by_age,
     ads_by_month,
     ads_by_platform,
+    ads_started_between,
     ads_by_status,
     average_ad_duration,
     ads_by_weekday,
@@ -771,6 +772,45 @@ def test_newest_ads_limits_results():
     assert newest_ads(ads, n=0) == []
     assert newest_ads(ads, n=-1) == []
     assert newest_ads([]) == []
+
+
+def test_ads_started_between_inclusive_boundaries_and_order():
+    before = {"id": "before", "ad_delivery_start_time": "2026-05-31"}
+    on_start = {"id": "on-start", "ad_delivery_start_time": "2026-06-01"}
+    inside = {"id": "inside", "ad_delivery_start_time": "2026-07-15"}
+    inside_iso = {"id": "inside-iso", "ad_delivery_start_time": "2026-08-10T14:30:00Z"}
+    on_end = {"id": "on-end", "ad_delivery_start_time": "2026-09-30"}
+    after = {"id": "after", "ad_delivery_start_time": "2026-10-01"}
+
+    ads = [before, on_start, inside, inside_iso, on_end, after]
+    original = json.dumps(ads)
+    result = ads_started_between(ads, "2026-06-01", "2026-09-30")
+    assert [ad["id"] for ad in result] == ["on-start", "inside", "inside-iso", "on-end"]
+    assert result[0] is on_start and result[-1] is on_end
+    assert json.dumps(ads) == original
+
+
+def test_ads_started_between_skips_missing_and_unparsable_dates():
+    ads = [
+        {"id": "missing"},
+        {"id": "none", "ad_delivery_start_time": None},
+        {"id": "empty", "ad_delivery_start_time": ""},
+        {"id": "bad", "ad_delivery_start_time": "not-a-date"},
+        {"id": "valid", "ad_delivery_start_time": "2026-06-15"},
+    ]
+    assert [ad["id"] for ad in ads_started_between(ads, "2026-06-01", "2026-06-30")] == ["valid"]
+
+
+def test_ads_started_between_empty_and_invalid_bounds():
+    assert ads_started_between([], "2026-06-01", "2026-06-30") == []
+    ads = [{"id": "1", "ad_delivery_start_time": "2026-06-15"}]
+    assert ads_started_between(ads, "2026-07-01", "2026-06-01") == []
+    for bad_start, bad_end in [("", "2026-06-30"), ("2026-06-01", "invalid"), (None, "2026-06-30")]:
+        try:
+            ads_started_between(ads, bad_start, bad_end)
+            raise AssertionError("expected ValueError")
+        except ValueError:
+            pass
 
 
 if __name__ == "__main__":
