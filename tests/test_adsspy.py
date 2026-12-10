@@ -22,6 +22,7 @@ from adsspy import (
     ads_by_platform,
     ads_started_between,
     ads_by_status,
+    advertiser_ad_count,
     average_ad_duration,
     ads_by_weekday,
     build_url,
@@ -807,6 +808,23 @@ def test_filter_ads_by_advertiser_missing_empty_and_no_matches():
     assert filter_ads_by_advertiser(ads, "Demo") == []
     assert filter_ads_by_advertiser(ads, " ") == []
     assert filter_ads_by_advertiser([], "Demo") == []
+
+
+def test_advertiser_ad_count_known_and_case_whitespace_insensitive():
+    ads = sample_ads()
+    assert advertiser_ad_count(ads, "SoundWave Audio") == 4
+    assert advertiser_ad_count(ads, "  soundwave audio ") == 4
+    assert advertiser_ad_count(ads, "PULSEGEAR") == 3
+    assert advertiser_ad_count([{"page_name": "Straße"}, {"page_name": "Straße"}], "STRASSE") == 2
+
+
+def test_advertiser_ad_count_unknown_missing_and_empty():
+    ads = [{}, {"page_name": None}, {"page_name": ""}, {"page_name": 123},
+           {"page_name": "Demo Co"}, {"page_name": "Demo Company"}]
+    assert advertiser_ad_count(ads, "Unknown Brand") == 0
+    assert advertiser_ad_count(ads, "Demo") == 0
+    assert advertiser_ad_count(ads, " ") == 0
+    assert advertiser_ad_count([], "SoundWave Audio") == 0
 
 
 def test_newest_ads_orders_dates_and_keeps_unknown_last():
