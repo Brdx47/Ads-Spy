@@ -180,6 +180,21 @@ def top_advertisers(ads: list[Ad], n: int = 10) -> list[dict[str, Any]]:
             for name, count in counts.most_common(n)]
 
 
+def unique_advertisers(ads: list[Ad]) -> list[str]:
+    """Distinct non-empty advertiser names, sorted ignoring case; keep the first spelling.
+
+    Example:
+        >>> unique_advertisers([{"page_name": "beta"}, {"page_name": "Acme"}, {"page_name": "BETA"}])
+        ['Acme', 'beta']
+    """
+    names = {}
+    for ad in ads:
+        name = ad.get("page_name")
+        if isinstance(name, str) and name:
+            names.setdefault(name.casefold(), name)
+    return [names[key] for key in sorted(names)]
+
+
 def filter_ads_by_advertiser(ads: list[Ad], page_name: str) -> list[Ad]:
     """Ads from one advertiser, matched exactly ignoring case and surrounding whitespace."""
     name = page_name.strip().casefold()

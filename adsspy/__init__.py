@@ -17,6 +17,7 @@ from .analyzer import (
     summarize,
     report_to_markdown,
     top_advertisers,
+    unique_advertisers,
 )
 from .client import AdLibraryClient, AdsSpyError, build_url
 from .store import load_ads, save_ads, save_ads_csv
@@ -29,6 +30,7 @@ __all__ = [
     "summarize",
     "report_to_markdown",
     "top_advertisers",
+    "unique_advertisers",
     "longest_running",
     "median_ad_duration",
     "keyword_trends",

@@ -11,6 +11,8 @@ from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import adsspy
+
 from adsspy import (
     AdLibraryClient,
     AdsSpyError,
@@ -93,6 +95,31 @@ def test_build_url_empty_search_terms_raises_value_error():
 def test_top_advertisers_ranking():
     ranking = top_advertisers(sample_ads())
     assert ranking[0] == {"page_name": "SoundWave Audio", "ads": 4}, ranking
+
+
+def test_unique_advertisers_deduplicates_and_sorts_names():
+    ads = [{"page_name": "Zulu"}, {"page_name": "Acme"}, {"page_name": "Zulu"}]
+    assert adsspy.unique_advertisers(ads) == ["Acme", "Zulu"]
+
+
+def test_unique_advertisers_keeps_first_spelling_ignoring_case():
+    ads = [{"page_name": "beta"}, {"page_name": "BETA"}, {"page_name": "Acme"},
+           {"page_name": "acme"}]
+    original = json.dumps(ads)
+    assert adsspy.unique_advertisers(ads) == ["Acme", "beta"]
+    assert json.dumps(ads) == original
+
+
+def test_unique_advertisers_handles_unicode_case():
+    ads = [{"page_name": "Straße"}, {"page_name": "STRASSE"}]
+    assert adsspy.unique_advertisers(ads) == ["Straße"]
+
+
+def test_unique_advertisers_skips_missing_and_empty_names():
+    ads = [{}, {"page_name": ""}, {"page_name": None}, {"page_name": 123},
+           {"page_name": "Acme"}]
+    assert adsspy.unique_advertisers(ads) == ["Acme"]
+    assert adsspy.unique_advertisers([]) == []
 
 
 def test_longest_running_ad_is_oldest_active():
