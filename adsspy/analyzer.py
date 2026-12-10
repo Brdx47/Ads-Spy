@@ -233,6 +233,18 @@ def longest_running(ads: list[Ad], today: Optional[date] = None, n: int = 10) ->
     return ranked[:n]
 
 
+def newest_ads(ads: list[Ad], n: int = 10) -> list[Ad]:
+    """Ads sorted by delivery start date, newest first, with unknown dates last."""
+    if n <= 0:
+        return []
+
+    def start_key(ad: Ad) -> tuple[bool, date]:
+        started = _parse_date(ad.get("ad_delivery_start_time"))
+        return started is not None, started or date.min
+
+    return sorted(ads, key=start_key, reverse=True)[:n]
+
+
 def keyword_trends(ads: list[Ad], n: int = 15) -> list[dict[str, Any]]:
     """Most common meaningful words across all ad copy.
 
