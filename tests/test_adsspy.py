@@ -36,6 +36,7 @@ from adsspy import (
     newest_ads,
     save_ads,
     save_ads_csv,
+    save_summary_json,
     summarize,
     report_to_markdown,
     top_advertisers,
@@ -663,6 +664,49 @@ def test_save_ads_csv_writes_header_for_empty_list_and_blank_for_missing_values(
     assert rows[1][0] == "SoundWave Audio"
     assert rows[1][1] == "" and rows[1][2] == ""
     assert rows[1][3].startswith("Silence the world")
+
+
+def test_save_summary_json_round_trip():
+    ads = [
+        {
+            "id": "1",
+            "page_name": "Acme",
+            "ad_delivery_start_time": "2026-11-20",
+            "ad_creative_bodies": ["Wireless headphones"],
+        },
+        {
+            "id": "2",
+            "page_name": "Beta",
+            "ad_delivery_start_time": "2026-11-01",
+            "ad_delivery_stop_time": "2026-11-05",
+            "ad_creative_bodies": ["Studio headphones"],
+        },
+    ]
+    expected = summarize(ads, today=TODAY)
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "summary.json")
+        returned = save_summary_json(ads, path, today=TODAY)
+        with open(path, encoding="utf-8") as f:
+            raw = f.read()
+        loaded = json.loads(raw)
+    assert "save_summary_json" in adsspy.__all__
+    assert returned == expected
+    assert "\n  " in raw
+    for key in ("total_ads", "active_ads", "ended_ads", "advertisers"):
+        assert loaded[key] == expected[key]
+    assert loaded == json.loads(json.dumps(expected))
+
+
+def test_save_summary_json_empty_collection():
+    expected = summarize([], today=TODAY)
+    with tempfile.TemporaryDirectory() as directory:
+        path = os.path.join(directory, "empty_summary.json")
+        returned = save_summary_json([], path, today=TODAY)
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+    assert returned == expected
+    assert loaded == expected
+    assert loaded["total_ads"] == 0
 
 
 def test_client_follows_pagination_next_link():
